@@ -264,7 +264,7 @@ module Curtilage
     def metadata(parquet, path, dates, rows, opts)
       source_dates = dates.map { |d| Date.strptime(d, "%y%m%d").iso8601 }
       {
-        region: path, parquet: File.basename(parquet), format: 1,
+        region: path, parquet: File.basename(parquet), format: 1, footways: true,
         source: "Geofabrik OpenStreetMap shapefiles", source_dates: source_dates,
         built_at: Time.now.utc.iso8601, ml_footprints: opts[:ml_footprints],
         bbox: bbox_of(rows),

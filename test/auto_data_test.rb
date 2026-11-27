@@ -40,7 +40,7 @@ class AutoDataTest < Minitest::Test
     File.write(File.join(dir, "#{name}.parquet"), "PAR1")
     File.write(File.join(dir, "#{name}.json"),
                JSON.generate(format: 1, region: region.path, parquet: "#{name}.parquet", bbox: region.bbox,
-                             built_at: Time.now.utc.iso8601, parquet_bytes: 4))
+                             built_at: Time.now.utc.iso8601, parquet_bytes: 4, footways: true))
   end
 
   def test_a_missing_or_altered_parquet_file_is_rebuilt
@@ -205,6 +205,20 @@ class AutoDataTest < Minitest::Test
     assert_raises(ArgumentError) { Curtilage.generate_many([[-80.0, 35.0]], data: { auto_build_min_pins: 0 }) }
     [{ parallel_builds: 9 }, { parallel_builds: "2" }, { max_age_days: -1 }].each do |bad|
       assert_raises(ArgumentError, bad.inspect) { Curtilage::AutoData.new(**bad, log: StringIO.new) }
+    end
+  end
+
+  # A cached build from before footpaths were kept is rebuilt.
+  def test_a_build_without_footpaths_is_stale
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "r.parquet"), "PAR1")
+      meta = { parquet: "r.parquet", built_at: Time.now.utc.iso8601, parquet_bytes: 4 }
+      File.write(File.join(dir, "r.json"), JSON.generate(meta))
+      auto = Curtilage::AutoData.new(cache_dir: dir)
+
+      refute auto.send(:fresh?, File.join(dir, "r.json"))
+      File.write(File.join(dir, "r.json"), JSON.generate(meta.merge(footways: true)))
+      assert auto.send(:fresh?, File.join(dir, "r.json"))
     end
   end
 end
