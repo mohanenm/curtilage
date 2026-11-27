@@ -4,8 +4,9 @@
 
 ### Added
 
-- `sidewalks: :out` (experimental, off by default): the premises stop at the sidewalk instead of the kerb. A sidewalk is a footpath Overture marks as one, or a footway running beside a public road. DC regional check, clear sites: over 10 m2 on official road 34% to 26%, on sidewalk 43% to 33%, nothing out 20% to 25%; the other 351 sites move the same way. Benchmark, 42 tuning and validation sites: 5 premises changed, one own-parking and one entrance point lost.
-- Map data now carries footpaths: Overture's sidewalks, and footways in Geofabrik builds. Files built before this release have none; rebuild them for `sidewalks: :out`.
+- `sidewalks: :out` (experimental, off by default): the premises stop at the sidewalk instead of the kerb. A sidewalk is a footpath beside a public road, within 5 m of its kerb. DC regional check, clear sites: over 10 m2 on official road 34% to 27%, on sidewalk 43% to 33%, nothing out 20% to 24%; the other 351 sites move the same way. Benchmark, 42 tuning and validation sites: 6 premises changed; own parking 2 and entrances 1 point fewer, and 4 walkway points lost at a shopping centre whose internal streets are mapped as public roads.
+- `alleys: :out` (experimental, off by default): an alley bounds the premises like a public road. Overture reads only: Geofabrik's free shapefiles don't mark alleys. DC (Overture), clear sites: road 36% to 27%, nothing out 19% to 25%; with `sidewalks: :out`, road 22%, nothing out 27%.
+- Map data now carries footpaths (Overture's and Geofabrik's footways) and, from Overture, which service roads are alleys. Files built before this release have none; rebuild them for `sidewalks: :out`.
 
 ## [0.10.0] - 2026-11-27
 

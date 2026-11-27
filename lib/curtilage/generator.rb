@@ -118,6 +118,7 @@ module Curtilage
       unit_m: nil,                   # store zone of a large building: this much frontage round the pin (nil: all)
       entrances: :near,              # :near, or :all (follow driveways to every entrance; premises not convex)
       sidewalks: :keep,              # :keep (premises reach the kerb), or :out (they stop at the sidewalk)
+      alleys: :keep,                 # :keep (alleys are service roads), or :out (they bound the site; Overture only)
       parcel_mode: :clip,            # with parcels: :clip, or :grow (also take in the paving inside the site's parcels)
       shared_checks: false,          # mark large and shared buildings as estimates (flags, confidence, explanation)
     }.freeze
@@ -208,7 +209,7 @@ module Curtilage
     # The options that take one of a few names, and the names.
     def choices
       { scope: SCOPES, buildings: BUILDING_SOURCES, entrances: ENTRANCES, store_zone: [true, false],
-        parcel_mode: PARCEL_MODES, shared_checks: [true, false], sidewalks: SIDEWALKS }
+        parcel_mode: PARCEL_MODES, shared_checks: [true, false], sidewalks: SIDEWALKS, alleys: SIDEWALKS }
     end
 
     def check_range(key, value, min, max, whole)
@@ -338,13 +339,6 @@ module Curtilage
       poly = trim_at_neighbours(poly, features, target, opts, log)
       poly = take_lot(poly, lots, Site.new(features, target, opts, log, shared))
       [stop_at_edges(poly, Site.new(features, target, opts, log, nil), lots), target]
-    end
-
-    # Other businesses' lots, then (sidewalks: :out) the sidewalk.
-    def stop_at_edges(poly, site, lots)
-      features, target, opts, log = site.to_a
-      poly = keep_off_other_lots(poly, features, target, lots + parcel_lots(features, target, opts), log)
-      opts[:sidewalks] == :out ? trim_at_sidewalks(poly, features, target, opts, log) : poly
     end
 
     def take_lot(poly, lots, site)

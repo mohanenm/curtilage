@@ -7,6 +7,7 @@ module Curtilage
   module Generator
     ROAD_REACH_M = 60   # only the road this close to the building bounds the site
     ROAD_BEND_DEG = 30  # a sharper turn starts a new stretch
+    ALLEY_HALF_M = 2.5  # alleys: :out stops the premises this far short of an alley's line
     ROAD_SNAP_DEG = 10  # a stretch this close to a building side is squared to it
     ROAD_INSIDE_M = 5   # this much public road centreline inside the premises raises crosses_road
 
@@ -14,10 +15,15 @@ module Curtilage
 
     # [road, stretch points, offset] for every public road and railway near
     # the building, nearest stretch first.
+    # With alleys: :out, alleys (Overture's marking) bound the site too, at
+    # ALLEY_HALF_M; Geofabrik's free shapefiles don't mark them.
     def road_stretches(features, target, opts)
-      (features.public_roads + features.railways)
-        .flat_map { |road| road_runs(road, target).map { |run| [road, run, road_offset(road, opts)] } }
-        .sort_by { |_, run, _| run.map { |p| Geometry.distance_to_edges(target.hull, p) }.min }
+      alleys = opts[:alleys] == :out ? features.alleys : []
+      stretches = (features.public_roads + features.railways + alleys).flat_map do |road|
+        offset = alleys.include?(road) ? ALLEY_HALF_M : road_offset(road, opts)
+        road_runs(road, target).map { |run| [road, run, offset] }
+      end
+      stretches.sort_by { |_, run, _| run.map { |p| Geometry.distance_to_edges(target.hull, p) }.min }
     end
 
     # Premises should stop at public roads, but a pin on or across the road

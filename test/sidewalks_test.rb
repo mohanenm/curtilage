@@ -37,4 +37,16 @@ class SidewalksTest < Minitest::Test
     assert_equal Curtilage.generate(PIN, scene).ring, Curtilage.generate(PIN, raw).ring
     assert_raises(ArgumentError) { Curtilage.generate(PIN, raw, sidewalks: :maybe) }
   end
+
+  # alleys: :out: a service road Overture marks as an alley, 20 m north of
+  # the building, bounds the premises like a public road (2.5 m short).
+  def test_alleys_bound_the_premises_when_asked
+    alley = road(9, "service", [[-200, 20], [200, 20]]).merge("feature" => "alley")
+    kept = Curtilage.generate(PIN, scene + [alley], method: :grow_trim)
+    out = Curtilage.generate(PIN, scene + [alley], method: :grow_trim, alleys: :out)
+
+    assert_operator xy(kept).map(&:last).max, :>, 30
+    assert_in_delta 17.5, xy(out).map(&:last).max, 0.2
+    assert_equal [9], Curtilage::Features.new(PIN, scene + [alley]).alleys.map(&:id)
+  end
 end

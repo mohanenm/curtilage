@@ -23,9 +23,9 @@ class OvertureTest < Minitest::Test
     assert_includes O.filter("segment"), "['is_tunnel', 'is_bridge']"
     assert_includes O.columns("segment"), "'standard_gauge' THEN 'rail'"
     assert_includes O.columns("segment"), "class || '_link'"
-    # Footpaths only where Overture marks them as sidewalks, as their own kind.
-    assert_includes O.filter("segment"), "class = 'footway' AND subclass = 'sidewalk'"
-    assert_includes O.columns("segment"), "WHEN class = 'footway' THEN 'sidewalk'"
+    # Footpaths, as their own kind: sidewalks where Overture marks them.
+    assert_includes O.filter("segment"), "class = 'footway')"
+    assert_includes O.columns("segment"), "WHEN subclass = 'sidewalk' THEN 'sidewalk' ELSE 'footway'"
   end
 
   # Pins sharing files share one scan; rows go back to each pin by box.

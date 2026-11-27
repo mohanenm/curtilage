@@ -5,15 +5,25 @@ module Curtilage
   # instead of the kerb, for uses where the public pavement isn't the
   # site's. A sidewalk is a footpath Overture marks as one, or any footway
   # running beside a public road (Geofabrik's free shapefiles don't mark
-  # them): most of its length SIDEWALK_GAP_M from the road and keeping about
-  # the same distance.
+  # them): most of its length SIDEWALK_GAP_M from the road, keeping about
+  # the same distance, and no further out than the kerb plus SIDEWALK_KERB_M
+  # (a path along a store front set back from the street is the site's
+  # walkway, not the public sidewalk).
   module Generator
     SIDEWALKS = %i[keep out].freeze
     SIDEWALK_GAP_M = (2.0..20.0) # a footway this far from a public road's centreline runs beside it
     SIDEWALK_ALONG = 0.7         # ... for at least this share of its points
     SIDEWALK_HALF_M = 1          # premises stop this far short of a sidewalk's centreline
+    SIDEWALK_KERB_M = 5          # a sidewalk lies within this of the road's kerb (its half width by class)
 
     module_function
+
+    # Other businesses' lots, then (sidewalks: :out) the sidewalk.
+    def stop_at_edges(poly, site, lots)
+      features, target, opts, log = site.to_a
+      poly = keep_off_other_lots(poly, features, target, lots + parcel_lots(features, target, opts), log)
+      opts[:sidewalks] == :out ? trim_at_sidewalks(poly, features, target, opts, log) : poly
+    end
 
     # The sidewalks among the footpaths; with target, only those within
     # ROAD_REACH_M of its building (the only ones that can trim it).
@@ -31,11 +41,13 @@ module Curtilage
     def beside_road?(walk, index)
       gaps = walk.xy.each_cons(2).flat_map { |a, b| samples(a, b) }.filter_map do |p|
         near = street_near(index, p, SIDEWALK_GAP_M.end)
-        near[2] if near && SIDEWALK_GAP_M.cover?(near[2])
+        near[2] if near && SIDEWALK_GAP_M.cover?(near[2]) && near[2] <= kerb_reach(near[0])
       end
       sampled = walk.xy.each_cons(2).sum { |a, b| samples(a, b).size }
       gaps.size >= SIDEWALK_ALONG * sampled && gaps.size >= 3 && gaps.max - gaps.min <= 6
     end
+
+    def kerb_reach(road) = ROAD_HALF_WIDTH_M.fetch(road.highway, ROAD_HALF_WIDTH_M["link"]) + SIDEWALK_KERB_M
 
     # Each sidewalk stretch beside the building, nearest first, trims like a
     # road: SIDEWALK_HALF_M short of its line, right up to the building's
