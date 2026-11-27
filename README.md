@@ -2,13 +2,13 @@
 
 [![Gem Version](https://img.shields.io/gem/v/curtilage)](https://rubygems.org/gems/curtilage)
 
-**Free lot outlines for any business, from open map data: the building and its parking, up to the kerb, with flags saying what to check.**
+**Free lot outlines for any business, from open map data: the building and its parking, up to the sidewalk, with flags saying what to check.**
 
 *Curtilage: the land immediately around a building, such as its yard, drive and lot.*
 
-Give it a location; it gives back the site's **premises** (the building plus its own parking and driveways, stopping at public roads, railways and the neighbours) and the building's outline, with review flags, a confidence score and every step explained in plain words. It reads OpenStreetMap and Overture data as needed, so there's nothing to host and nothing to draw. Where you have tax parcels, it can use them.
+Give it a location; it gives back the site's **premises** (the building plus its own parking and driveways, stopping at the sidewalk along public roads, railways, alleys and the neighbours) and the building's outline, with review flags, a confidence score and every step explained in plain words. It reads OpenStreetMap and Overture data as needed, so there's nothing to host and nothing to draw. Where you have tax parcels, it can use them.
 
-**How well it works.** On 24 held-out sites in 24 states, the premises took in 80% of the labelled points that should be inside and 6.8% of those that should stay out. A 50 m circle takes in as many inside points (80%) and over three times as many outside ones (23%). Against official maps of Washington DC, premises often reach a little past the kerb: a third of standalone sites take in more than 10 m2 of road, and over half of the rest. Results are weakest where the pin is off the business or the building is large or shared, and every test set is small. [How it compares](#how-it-compares).
+**How well it works.** On 24 held-out sites in 24 states, at the 0.10.0 release check (premises up to the kerb), the premises took in 80% of the labelled points that should be inside and 6.8% of those that should stay out. A 50 m circle takes in as many inside points (80%) and over three times as many outside ones (23%). Against official maps of Washington DC, premises often reach a little past the kerb: a quarter of standalone sites take in more than 10 m2 of road, and over half of the rest. Results are weakest where the pin is off the business or the building is large or shared, and every test set is small. [How it compares](#how-it-compares).
 
 <p align="center">
 <img src="https://raw.githubusercontent.com/mohanenm/curtilage/main/docs/images/compare-circle.jpg" width="49%" alt="A 50 m circle round a gas station's pin, taking in the road, neighbouring houses and part of the next lot">
@@ -62,7 +62,7 @@ sites = json.load(urllib.request.urlopen("http://127.0.0.1:8754/premises", body)
 
 ## How it compares
 
-Scored on the public benchmark's labelled points (default view): the share of points that should be inside that are, and of points that should stay out (roads, neighbours' buildings and lots, homes) that are taken in anyway. Three groups of sites: 24 held-out sites (two sets, of 16 and 8) in states that had no tuning sites when they were labelled, labelled without results on screen and scored only in release checks; 7 validation sites, labelled before their results were seen; and 25 labelled sites used for tuning. The held-out numbers are the fair comparison; the tuning ones flatter curtilage. Simple alternatives were scored the same way; paid datasets and hand-drawing weren't.
+Scored on the public benchmark's labelled points (default view): the share of points that should be inside that are, and of points that should stay out (roads, neighbours' buildings and lots, homes) that are taken in anyway. Three groups of sites: 24 held-out sites (two sets, of 16 and 8) in states that had no tuning sites when they were labelled, labelled without results on screen and scored only in release checks; 7 validation sites, labelled before their results were seen; and 25 labelled sites used for tuning. The held-out numbers are the fair comparison; the tuning ones flatter curtilage. Simple alternatives were scored the same way; paid datasets and hand-drawing weren't. These figures are from the 0.10.0 release check, when the premises reached the kerb and the default view counted the sidewalk as in.
 
 | | Cost | Coverage | Held-out sites, 24 (in caught / out taken) | Validation sites, 7 | Tuning sites, 25 | Explainability | Licence of the polygons | Effort |
 |---|---|---|---|---|---|---|---|---|
@@ -77,21 +77,22 @@ On the 24 held-out sites curtilage catches as many of the inside points as a 50 
 
 **Status:** 0.10, rule-based; the API may change before 1.0.
 
-- The [public benchmark](benchmark/README.md) has 66 public sites in 32 states, each labelled with points saying what is physically there. Share of what should be in that is caught / of what should stay out that is taken in, default view: tuning (25 labelled sites) 73% / 6.0%, validation (7, the hardest cases) 47% / 14.5%, held-out (24, scored only in release checks, totals only) 80% / 6.8%. Counting only what every use case agrees on (building, own parking, drive-through, forecourt and entrances in; roads, neighbours and homes out): 90% / 1.3%, 60% / 8.9%, 85% / 3.6%.
+- The [public benchmark](benchmark/README.md) has 66 public sites in 32 states, each labelled with points saying what is physically there. Share of what should be in that is caught / of what should stay out that is taken in, default view (the public sidewalk counts as out): tuning (25 labelled sites) 72% / 11.8%, validation (7, the hardest cases) 47% / 17.1%. Counting only what every use case agrees on (building, own parking, drive-through, forecourt and entrances in; roads, neighbours and homes out): 89% / 1.3%, 60% / 8.9%. Held-out (24, scored only in release checks, totals only): 80% / 6.8%, core 85% / 3.6%, at the 0.10.0 check, when the default reached the kerb and the sidewalk counted as in; the next release check scores them under the current view. The comparison table above is from that check too.
 - The "out" points sit at each lot's edge, so these are shares of labelled points, not of ground. One person made the labels; the held-out sets hold few pins that are off the business, so they likely understate what a misplaced pin costs. The sets are small enough that a few points' difference is noise ([95% intervals](benchmark/README.md#how-sure-the-numbers-are)).
 - Experimental options (`parcel_mode: :grow`, `shared_checks`, `entrances: :all`) are off by default.
+- Since 0.11 the default premises stop at the sidewalk and at alleys (`sidewalks: :out`, `alleys: :out`); `preset: :arrival` keeps both. Sidewalks need them mapped as their own paths, as in most cities; alleys are marked only in Overture reads.
 
 **Regional check.** Beside the labelled benchmark, a [regional check](benchmark/regional/README.md) scores the default settings against official, survey-grade polygons (roads, sidewalks, parking lots, driveways, buildings and parcels). It measures area on pavement and buildings, not who owns a piece of ground, and nobody on the project labelled it. In Washington DC (DC GIS, CC BY 4.0), on the 105 sites where the pavement on the parcel can be put down to the business (3% of DC's places: the standalone ones, where curtilage does best) and a seeded sample of 351 of the rest (shared lots, shared buildings, pins away from a building), share of sites:
 
 | | curtilage, 105 clear | curtilage, 351 others | 50 m circle, clear / others | Parcel alone, clear / others |
 |---|---|---|---|---|
-| Nothing taken in that should stay out | 20% | 12% | 0% / 1% | 96% / 86% |
-| More than 10 m2 on official road | 34% | 58% | 99% / 97% | 2% / 11% |
-| More than 10 m2 on sidewalk | 43% | 71% | 80% / 92% | 12% / 15% |
-| More than 10 m2 on a neighbour's building or another parcel's paving | 64% | 65% | 97% / 87% | 2% / 7% |
-| Whole official building inside | 94% | 73% | 92% / 55% | 62% / 24% |
+| Nothing taken in that should stay out | 24% | 14% | 0% / 1% | 96% / 86% |
+| More than 10 m2 on official road | 27% | 54% | 99% / 97% | 2% / 11% |
+| More than 10 m2 on sidewalk | 33% | 59% | 80% / 92% | 12% / 15% |
+| More than 10 m2 on a neighbour's building or another parcel's paving | 64% | 64% | 97% / 87% | 2% / 7% |
+| Whole official building inside | 93% | 72% | 92% / 55% | 62% / 24% |
 
-Road and sidewalk are measured on the official polygons shrunk by 2 m, to allow for the offset between OpenStreetMap and DC's maps, so a third of clear premises reach more than 2 m past the official kerb. curtilage keeps the sidewalk in front of a building on the street by design. For the 351 others, which parcel is the site's is a guess (the one under the pin), so their neighbour and building figures are rougher than the road ones. Left out of every figure: 19 clear and 49 sampled sites where the OpenStreetMap building and the official one overlap under half (built or demolished since, or the wrong building in OpenStreetMap). DC folds a driveway under 200 feet into the parking lot it leads to, and OpenStreetMap's DC buildings were imported from DC GIS, so building agreement there isn't independent.
+Road and sidewalk are measured on the official polygons shrunk by 2 m, to allow for the offset between OpenStreetMap and DC's maps, so a quarter of clear premises still reach more than 2 m past the official kerb. The premises stop at the sidewalk only where it's mapped as its own path, and this region's build marks no alleys; with the sidewalk kept (`preset: :arrival`, the 0.10 default), road 34% and 58%, sidewalk 43% and 71%, nothing out 20% and 12%. For the 351 others, which parcel is the site's is a guess (the one under the pin), so their neighbour and building figures are rougher than the road ones. Left out of every figure: 19 clear and 49 sampled sites where the OpenStreetMap building and the official one overlap under half (built or demolished since, or the wrong building in OpenStreetMap). DC folds a driveway under 200 feet into the parking lot it leads to, and OpenStreetMap's DC buildings were imported from DC GIS, so building agreement there isn't independent.
 
 Where you have tax parcels: on the tuning and validation sites, adding the parking and service roads inside the site's parcels (`parcel_mode: :grow`) catches more of the lot (71% → 73% on the 23 tuning sites with parcels, 47% → 63% validation) for a little more taken in (6.5% → 6.8%, 14.5% → 16.7%). Clipping to the parcel (the default when parcels are given) takes in less (5.2%, 8.7%) but misses more of the lot (64%, 47%), because parcels stop short of the kerb and a store's lot often crosses them. A parcel on its own scores 63% / 14% on tuning and 73% / 8.1% on the 6 validation sites that have one. The parcel modes aren't measured on the held-out sites: their states have no parcel service in the benchmark. Anyone can rerun all of it (`rake benchmark`, `rake benchmark:parcel_modes`). On private sets of real sites that can't be published (so nobody outside the project can rerun these figures):
 
@@ -174,7 +175,7 @@ Curtilage.configure do |c|                                    # once, instead of
 end
 ```
 
-- Styles: `preset: :whole_lot` (default), `:tight` (building plus a small margin) or `:centre`. `store_zone: false` skips the store zone. Every rule's distance is an option ([reference](docs/reference.md#generation-options)).
+- Styles: `preset: :whole_lot` (default), `:arrival` (up to the kerb, sidewalk and alleys included), `:tight` (building plus a small margin) or `:centre`. `store_zone: false` skips the store zone. Every rule's distance is an option ([reference](docs/reference.md#generation-options)).
 - Built ahead of time, for instant lookups: `curtilage build tennessee`, then `generate_many(pins, catalogue: Curtilage::Catalogue.from_dir("."))`. Files can also live in a bucket (`s3://`, `gs://`, `https://`).
 - Just the building at a pin: `Curtilage.building_at(pin)`.
 - No pin list? `curtilage places --region virginia --category pharmacy` (or `--brand`) lists matching places from Overture Maps as pins to generate from (`Curtilage.places` in Ruby). Each row names its sources and licences.
@@ -287,7 +288,7 @@ The current folder is mounted at `/work`, so file names are relative to it. The 
 
 **Results are proposals for review, not survey-grade property lines.** They're built from open map data by fixed rules, so they're only as good as what's mapped near the site, and a person should check them before they're used for anything that matters. These are the patterns seen in testing, the flag that marks each, and what helps:
 
-**Where results are usually good:** a pin on or within about 30 m of the business's own building, with its own lot. On 24 held-out sites in states that had no tuning sites when they were labelled, the default caught 80% of what should be in and took in 6.8% of what should stay out.
+**Where results are usually good:** a pin on or within about 30 m of the business's own building, with its own lot. On 24 held-out sites in states that had no tuning sites when they were labelled, the 0.10.0 default (up to the kerb) caught 80% of what should be in and took in 6.8% of what should stay out.
 
 **What to check by hand first:** results flagged `store_may_be_unit`, `large_building`, `shared_lot`, `building_not_under_pin`, `fallback` or `ml_footprint`, and the lowest-confidence results (confidence is a rough order: check flagged results whatever their score). Large shared buildings and lots shared with other stores are where results are weakest.
 
