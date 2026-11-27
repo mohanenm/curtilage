@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+require_relative "test_helper"
+
+# sidewalks: :out, on made-up places.
+class SidewalksTest < Minitest::Test
+  include SyntheticScene
+
+  def footway(id, points, kind: "footway") = road(id, nil, points).merge("feature" => kind)
+
+  # The usual scene (a secondary road 40 m south) with a footway along the
+  # road 10 m from its centreline, and one crossing the road.
+  def raw
+    scene + [footway(7, [[-200, -30], [200, -30]]), footway(8, [[15, -60], [15, -20]])]
+  end
+
+  def min_y(result) = xy(result).map(&:last).min
+
+  def test_premises_stop_at_the_sidewalk_when_asked
+    kept = Curtilage.generate(PIN, raw, method: :grow_trim)
+    out = Curtilage.generate(PIN, raw, method: :grow_trim, sidewalks: :out)
+
+    assert_operator min_y(kept), :<, -31 # the kerb (7 m half width): 33 m south
+    assert_in_delta(-29, min_y(out), 0.2) # 1 m short of the sidewalk's line
+    assert(out.steps.any? { |s| s[:step] == "trim_sidewalk" })
+    assert out.ok?
+  end
+
+  def test_only_paths_along_a_road_are_sidewalks
+    features = Curtilage::Features.new(PIN, raw)
+
+    assert_equal [7], Curtilage::Generator.sidewalks(features).map(&:id)
+    assert_equal %w[footway footway], features.footways.map(&:highway)
+  end
+
+  def test_keep_is_the_default_and_unknown_values_are_refused
+    assert_equal Curtilage.generate(PIN, scene).ring, Curtilage.generate(PIN, raw).ring
+    assert_raises(ArgumentError) { Curtilage.generate(PIN, raw, sidewalks: :maybe) }
+  end
+end

@@ -254,7 +254,8 @@ module Curtilage
         "ST_AsGeoJSON(geometry)::VARCHAR AS geometry"
       when "segment"
         rail = RAIL_CLASSES.map { |k, v| "WHEN #{quote(k)} THEN #{quote(v)}" }.join(" ")
-        "id, CASE subtype WHEN 'road' THEN 'road' ELSE 'railway' END AS feature, " \
+        "id, CASE WHEN subtype = 'rail' THEN 'railway' WHEN class = 'footway' THEN 'sidewalk' ELSE 'road' END " \
+          "AS feature, " \
           "CASE WHEN subtype = 'rail' THEN (CASE class #{rail} END) WHEN subclass = 'link' THEN class || '_link' " \
           "ELSE class END AS highway, names.\"primary\" AS name, NULL AS source, " \
           "ST_AsGeoJSON(geometry)::VARCHAR AS geometry"
@@ -271,6 +272,7 @@ module Curtilage
       when "building" then "NOT coalesce(is_underground, false)"
       when "segment"
         "((subtype = 'road' AND class IN (#{ROAD_CLASSES.map { |c| quote(c) }.join(", ")})) " \
+        "OR (subtype = 'road' AND class = 'footway' AND subclass = 'sidewalk') " \
         "OR (subtype = 'rail' AND class IN (#{RAIL_CLASSES.keys.map { |c| quote(c) }.join(", ")}))) " \
         "AND NOT list_has_any(flatten(list_transform(coalesce(road_flags, []) || coalesce(rail_flags, []), " \
         "lambda f: f.\"values\")), ['is_tunnel', 'is_bridge'])"
