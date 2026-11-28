@@ -1,18 +1,18 @@
 {
   "gem_version": "0.10.0",
-  "commit": "2afd26f",
+  "commit": "99aebe3",
   "overture_release": "2026-11-18.0",
   "options": {
     "buildings": "osm_or_ml"
   },
-  "run_at": "2026-11-27T23:08:36Z",
+  "run_at": "2026-11-28T20:22:55Z",
   "summary": {
     "all": {
       "sites": 42,
       "valid": 41,
       "valid_rate": 0.976,
       "with_reference": 10,
-      "median_iou": 0.41,
+      "median_iou": 0.411,
       "mean_iou": 0.359,
       "median_area_ratio": 0.47,
       "fallbacks": 1,
@@ -22,11 +22,11 @@
         "fallback": 1,
         "large_building": 7,
         "ml_footprint": 5,
-        "near_houses": 2,
+        "near_houses": 3,
         "shared_lot": 4,
         "store_may_be_unit": 12
       },
-      "total_ms": 2646
+      "total_ms": 2552
     },
     "categories": {
       "backs_onto_houses": {
@@ -39,7 +39,7 @@
         "median_area_ratio": 0.27,
         "fallbacks": 0,
         "flags": {},
-        "total_ms": 59
+        "total_ms": 64
       },
       "big_box": {
         "sites": 1,
@@ -55,7 +55,7 @@
           "shared_lot": 1,
           "store_may_be_unit": 1
         },
-        "total_ms": 30
+        "total_ms": 34
       },
       "corner_lot": {
         "sites": 1,
@@ -81,7 +81,7 @@
         "flags": {
           "store_may_be_unit": 1
         },
-        "total_ms": 10
+        "total_ms": 11
       },
       "fuel_station": {
         "sites": 1,
@@ -93,7 +93,7 @@
         "median_area_ratio": 0.53,
         "fallbacks": 0,
         "flags": {},
-        "total_ms": 81
+        "total_ms": 78
       },
       "missing_building": {
         "sites": 2,
@@ -114,8 +114,8 @@
         "valid": 1,
         "valid_rate": 1.0,
         "with_reference": 1,
-        "median_iou": 0.385,
-        "mean_iou": 0.385,
+        "median_iou": 0.387,
+        "mean_iou": 0.387,
         "median_area_ratio": 0.41,
         "fallbacks": 0,
         "flags": {},
@@ -136,11 +136,11 @@
           "fallback": 1,
           "large_building": 6,
           "ml_footprint": 3,
-          "near_houses": 1,
+          "near_houses": 2,
           "shared_lot": 2,
           "store_may_be_unit": 9
         },
-        "total_ms": 2217
+        "total_ms": 2114
       },
       "shared_lot": {
         "sites": 1,
@@ -155,19 +155,19 @@
           "near_houses": 1,
           "shared_lot": 1
         },
-        "total_ms": 37
+        "total_ms": 32
       },
       "shopping_centre_unit": {
         "sites": 1,
         "valid": 1,
         "valid_rate": 1.0,
         "with_reference": 1,
-        "median_iou": 0.053,
-        "mean_iou": 0.053,
-        "median_area_ratio": 0.05,
+        "median_iou": 0.055,
+        "mean_iou": 0.055,
+        "median_area_ratio": 0.06,
         "fallbacks": 0,
         "flags": {},
-        "total_ms": 59
+        "total_ms": 69
       },
       "standalone": {
         "sites": 1,
@@ -193,7 +193,7 @@
         "median_area_ratio": 0.17,
         "fallbacks": 0,
         "flags": {},
-        "total_ms": 31
+        "total_ms": 30
       }
     },
     "placeholders": {
@@ -295,9 +295,9 @@
       "centre": {
         "sites": 25,
         "points": 1589,
-        "in_caught": 0.728,
+        "in_caught": 0.73,
         "out_included": 0.068,
-        "errors": 284,
+        "errors": 282,
         "errors_beyond_tolerance": 261,
         "hard_failures": 8,
         "kinds": {
@@ -323,7 +323,7 @@
           },
           "entrance": {
             "n": 36,
-            "right": 26
+            "right": 27
           },
           "forecourt": {
             "n": 7,
@@ -347,7 +347,7 @@
           },
           "own_parking": {
             "n": 383,
-            "right": 359
+            "right": 360
           },
           "public_road": {
             "n": 350,
@@ -390,9 +390,9 @@
       "core": {
         "sites": 25,
         "points": 1032,
-        "in_caught": 0.886,
+        "in_caught": 0.889,
         "out_included": 0.013,
-        "errors": 47,
+        "errors": 45,
         "errors_beyond_tolerance": 34,
         "hard_failures": 2,
         "kinds": {
@@ -406,7 +406,7 @@
           },
           "entrance": {
             "n": 36,
-            "right": 28
+            "right": 29
           },
           "forecourt": {
             "n": 7,
@@ -426,7 +426,7 @@
           },
           "own_parking": {
             "n": 383,
-            "right": 356
+            "right": 357
           },
           "public_road": {
             "n": 350,
@@ -457,9 +457,9 @@
       "default": {
         "sites": 25,
         "points": 1628,
-        "in_caught": 0.717,
+        "in_caught": 0.72,
         "out_included": 0.118,
-        "errors": 339,
+        "errors": 337,
         "errors_beyond_tolerance": 289,
         "hard_failures": 2,
         "kinds": {
@@ -477,7 +477,7 @@
           },
           "entrance": {
             "n": 36,
-            "right": 28
+            "right": 29
           },
           "forecourt": {
             "n": 7,
@@ -501,7 +501,7 @@
           },
           "own_parking": {
             "n": 383,
-            "right": 356
+            "right": 357
           },
           "public_road": {
             "n": 350,
@@ -633,9 +633,9 @@
           "centre": {
             "sites": 25,
             "points": 1589,
-            "in_caught": 0.728,
+            "in_caught": 0.73,
             "out_included": 0.068,
-            "errors": 284,
+            "errors": 282,
             "errors_beyond_tolerance": 261,
             "hard_failures": 8,
             "kinds": {
@@ -661,7 +661,7 @@
               },
               "entrance": {
                 "n": 36,
-                "right": 26
+                "right": 27
               },
               "forecourt": {
                 "n": 7,
@@ -685,7 +685,7 @@
               },
               "own_parking": {
                 "n": 383,
-                "right": 359
+                "right": 360
               },
               "public_road": {
                 "n": 350,
@@ -728,9 +728,9 @@
           "core": {
             "sites": 25,
             "points": 1032,
-            "in_caught": 0.886,
+            "in_caught": 0.889,
             "out_included": 0.013,
-            "errors": 47,
+            "errors": 45,
             "errors_beyond_tolerance": 34,
             "hard_failures": 2,
             "kinds": {
@@ -744,7 +744,7 @@
               },
               "entrance": {
                 "n": 36,
-                "right": 28
+                "right": 29
               },
               "forecourt": {
                 "n": 7,
@@ -764,7 +764,7 @@
               },
               "own_parking": {
                 "n": 383,
-                "right": 356
+                "right": 357
               },
               "public_road": {
                 "n": 350,
@@ -795,9 +795,9 @@
           "default": {
             "sites": 25,
             "points": 1628,
-            "in_caught": 0.717,
+            "in_caught": 0.72,
             "out_included": 0.118,
-            "errors": 339,
+            "errors": 337,
             "errors_beyond_tolerance": 289,
             "hard_failures": 2,
             "kinds": {
@@ -815,7 +815,7 @@
               },
               "entrance": {
                 "n": 36,
-                "right": 28
+                "right": 29
               },
               "forecourt": {
                 "n": 7,
@@ -839,7 +839,7 @@
               },
               "own_parking": {
                 "n": 383,
-                "right": 356
+                "right": 357
               },
               "public_road": {
                 "n": 350,
@@ -963,10 +963,10 @@
           "centre": {
             "sites": 7,
             "points": 498,
-            "in_caught": 0.689,
+            "in_caught": 0.72,
             "out_included": 0.111,
-            "errors": 120,
-            "errors_beyond_tolerance": 99,
+            "errors": 107,
+            "errors_beyond_tolerance": 97,
             "hard_failures": 3,
             "kinds": {
               "building": {
@@ -983,7 +983,7 @@
               },
               "centre_road": {
                 "n": 49,
-                "right": 43
+                "right": 47
               },
               "entrance": {
                 "n": 14,
@@ -1023,7 +1023,7 @@
               },
               "service": {
                 "n": 8,
-                "right": 1
+                "right": 8
               },
               "shared_parking_far": {
                 "n": 10,
@@ -1031,7 +1031,7 @@
               },
               "shared_parking_near": {
                 "n": 84,
-                "right": 45
+                "right": 47
               }
             },
             "random": {
@@ -1105,10 +1105,10 @@
           "default": {
             "sites": 7,
             "points": 464,
-            "in_caught": 0.466,
+            "in_caught": 0.474,
             "out_included": 0.171,
-            "errors": 172,
-            "errors_beyond_tolerance": 153,
+            "errors": 170,
+            "errors_beyond_tolerance": 151,
             "hard_failures": 3,
             "kinds": {
               "building": {
@@ -1161,7 +1161,7 @@
               },
               "shared_parking_near": {
                 "n": 84,
-                "right": 30
+                "right": 32
               },
               "sidewalk": {
                 "n": 25,
@@ -1182,7 +1182,7 @@
     },
     "parcel": {
       "sites": 32,
-      "median_iou": 0.402,
+      "median_iou": 0.396,
       "median_area_ratio": 1.08,
       "median_inside_parcel": 0.641,
       "views": {
@@ -1537,7 +1537,7 @@
       "reference_area_m2": 9987,
       "iou": 0.729,
       "area_ratio": 1.14,
-      "ms": 15.9,
+      "ms": 16.0,
       "views": {
         "arrival": {
           "in": 56,
@@ -2774,7 +2774,7 @@
       "reference_area_m2": 3176,
       "iou": 0.435,
       "area_ratio": 1.38,
-      "ms": 40.9,
+      "ms": 41.3,
       "views": {
         "arrival": {
           "in": 30,
@@ -3805,7 +3805,7 @@
       "reference_area_m2": 20550,
       "iou": 0.172,
       "area_ratio": 0.38,
-      "ms": 10.1,
+      "ms": 10.5,
       "views": {
         "arrival": {
           "in": 13,
@@ -4400,11 +4400,11 @@
       "method": "grow_trim",
       "fallback": false,
       "flags": [],
-      "area_m2": 6616,
+      "area_m2": 6647,
       "reference_area_m2": 16050,
-      "iou": 0.385,
+      "iou": 0.387,
       "area_ratio": 0.41,
-      "ms": 45.6,
+      "ms": 46.1,
       "views": {
         "arrival": {
           "in": 12,
@@ -4597,9 +4597,9 @@
       },
       "parcel": {
         "reference_area_m2": 4545,
-        "iou": 0.256,
+        "iou": 0.255,
         "area_ratio": 1.46,
-        "inside_parcel": 0.344,
+        "inside_parcel": 0.342,
         "views": {
           "arrival": {
             "in": 12,
@@ -5169,7 +5169,7 @@
       "reference_area_m2": 20785,
       "iou": 0.172,
       "area_ratio": 0.27,
-      "ms": 59.0,
+      "ms": 63.5,
       "parcel": {
         "reference_area_m2": 20936,
         "iou": 0.261,
@@ -5194,7 +5194,7 @@
       "reference_area_m2": 42883,
       "iou": 0.504,
       "area_ratio": 0.76,
-      "ms": 30.4,
+      "ms": 33.9,
       "views": {
         "arrival": {
           "in": 25,
@@ -5776,7 +5776,7 @@
       "reference_area_m2": 5608,
       "iou": 0.489,
       "area_ratio": 0.71,
-      "ms": 37.1,
+      "ms": 31.5,
       "views": {
         "arrival": {
           "in": 27,
@@ -7035,11 +7035,11 @@
       "method": "grow_trim",
       "fallback": false,
       "flags": [],
-      "area_m2": 2932,
+      "area_m2": 3055,
       "reference_area_m2": 55412,
-      "iou": 0.053,
-      "area_ratio": 0.05,
-      "ms": 58.5,
+      "iou": 0.055,
+      "area_ratio": 0.06,
+      "ms": 68.5,
       "views": {
         "arrival": {
           "in": 54,
@@ -7226,7 +7226,7 @@
       },
       "parcel": {
         "reference_area_m2": 27719,
-        "iou": 0.105,
+        "iou": 0.11,
         "area_ratio": 0.11,
         "inside_parcel": 0.996,
         "views": {
@@ -8342,7 +8342,7 @@
       "reference_area_m2": 5450,
       "iou": 0.172,
       "area_ratio": 0.17,
-      "ms": 31.4,
+      "ms": 29.8,
       "views": {
         "arrival": {
           "in": 9,
@@ -9098,7 +9098,7 @@
       "reference_area_m2": 7898,
       "iou": 0.476,
       "area_ratio": 0.53,
-      "ms": 80.5,
+      "ms": 78.2,
       "views": {
         "arrival": {
           "in": 58,
@@ -11192,7 +11192,7 @@
         "near_houses"
       ],
       "area_m2": 2106,
-      "ms": 201.0,
+      "ms": 218.1,
       "views": {
         "arrival": {
           "in": 19,
@@ -12020,7 +12020,7 @@
         "store_may_be_unit"
       ],
       "area_m2": 14545,
-      "ms": 46.7,
+      "ms": 44.6,
       "views": {
         "arrival": {
           "in": 83,
@@ -12795,7 +12795,7 @@
         "store_may_be_unit"
       ],
       "area_m2": 23666,
-      "ms": 33.9,
+      "ms": 34.2,
       "views": {
         "arrival": {
           "in": 47,
@@ -13751,7 +13751,7 @@
       "fallback": false,
       "flags": [],
       "area_m2": 8830,
-      "ms": 23.1,
+      "ms": 21.9,
       "views": {
         "arrival": {
           "in": 34,
@@ -14498,7 +14498,7 @@
         "building_not_under_pin"
       ],
       "area_m2": 10920,
-      "ms": 60.7,
+      "ms": 24.5,
       "parcel": {
         "reference_area_m2": 17237,
         "iou": 0.033,
@@ -14516,7 +14516,7 @@
       "fallback": false,
       "flags": [],
       "area_m2": 8227,
-      "ms": 25.9,
+      "ms": 8.9,
       "views": {
         "arrival": {
           "in": 15,
@@ -15038,7 +15038,7 @@
         "building_not_under_pin"
       ],
       "area_m2": 9119,
-      "ms": 81.5,
+      "ms": 82.2,
       "views": {
         "arrival": {
           "in": 33,
@@ -16035,7 +16035,7 @@
         "store_may_be_unit"
       ],
       "area_m2": 23030,
-      "ms": 58.1,
+      "ms": 45.4,
       "views": {
         "arrival": {
           "in": 50,
@@ -16909,7 +16909,7 @@
       "fallback": false,
       "flags": [],
       "area_m2": 6562,
-      "ms": 20.2,
+      "ms": 14.4,
       "views": {
         "arrival": {
           "in": 42,
@@ -17514,7 +17514,7 @@
         "store_may_be_unit"
       ],
       "area_m2": 174158,
-      "ms": 772.1,
+      "ms": 741.5,
       "views": {
         "arrival": {
           "in": 23,
@@ -18775,7 +18775,7 @@
         "ml_footprint"
       ],
       "area_m2": 5309,
-      "ms": 26.1,
+      "ms": 34.9,
       "views": {
         "arrival": {
           "in": 30,
@@ -19259,7 +19259,7 @@
         "store_may_be_unit"
       ],
       "area_m2": 12125,
-      "ms": 73.7,
+      "ms": 60.5,
       "views": {
         "arrival": {
           "in": 36,
@@ -19882,7 +19882,7 @@
         "store_may_be_unit"
       ],
       "area_m2": 30338,
-      "ms": 65.9,
+      "ms": 61.3,
       "views": {
         "arrival": {
           "in": 0,
@@ -20301,7 +20301,7 @@
         "building_not_under_pin"
       ],
       "area_m2": 3656,
-      "ms": 62.9,
+      "ms": 56.1,
       "views": {
         "arrival": {
           "in": 21,
@@ -20835,7 +20835,7 @@
         "crosses_road"
       ],
       "area_m2": 3126,
-      "ms": 30.6
+      "ms": 23.1
     },
     {
       "id": "nc-convenience-store",
@@ -20849,7 +20849,7 @@
         "ml_footprint"
       ],
       "area_m2": 2468,
-      "ms": 14.9,
+      "ms": 14.2,
       "views": {
         "arrival": {
           "in": 22,
@@ -21355,7 +21355,7 @@
       "fallback": false,
       "flags": [],
       "area_m2": 5654,
-      "ms": 37.8,
+      "ms": 39.8,
       "views": {
         "arrival": {
           "in": 31,
@@ -22004,8 +22004,8 @@
       "method": "grow_trim",
       "fallback": false,
       "flags": [],
-      "area_m2": 4215,
-      "ms": 44.5,
+      "area_m2": 4442,
+      "ms": 48.8,
       "views": {
         "arrival": {
           "in": 27,
@@ -22052,10 +22052,10 @@
         },
         "centre": {
           "in": 39,
-          "caught": 27,
+          "caught": 29,
           "out": 19,
           "included": 0,
-          "wrong_near_edge": 2,
+          "wrong_near_edge": 0,
           "kinds": {
             "building": {
               "n": 1,
@@ -22063,11 +22063,11 @@
             },
             "own_parking": {
               "n": 24,
-              "right": 23
+              "right": 24
             },
             "entrance": {
               "n": 2,
-              "right": 1
+              "right": 2
             },
             "public_road": {
               "n": 19,
@@ -22095,10 +22095,10 @@
         },
         "core": {
           "in": 27,
-          "caught": 25,
+          "caught": 27,
           "out": 19,
           "included": 0,
-          "wrong_near_edge": 2,
+          "wrong_near_edge": 0,
           "kinds": {
             "building": {
               "n": 1,
@@ -22106,11 +22106,11 @@
             },
             "own_parking": {
               "n": 24,
-              "right": 23
+              "right": 24
             },
             "entrance": {
               "n": 2,
-              "right": 1
+              "right": 2
             },
             "public_road": {
               "n": 19,
@@ -22130,10 +22130,10 @@
         },
         "default": {
           "in": 27,
-          "caught": 25,
+          "caught": 27,
           "out": 31,
           "included": 2,
-          "wrong_near_edge": 3,
+          "wrong_near_edge": 1,
           "kinds": {
             "building": {
               "n": 1,
@@ -22141,11 +22141,11 @@
             },
             "own_parking": {
               "n": 24,
-              "right": 23
+              "right": 24
             },
             "entrance": {
               "n": 2,
-              "right": 1
+              "right": 2
             },
             "public_road": {
               "n": 19,
@@ -22174,9 +22174,9 @@
       },
       "parcel": {
         "reference_area_m2": 1658,
-        "iou": 0.393,
-        "area_ratio": 2.54,
-        "inside_parcel": 0.393,
+        "iou": 0.373,
+        "area_ratio": 2.68,
+        "inside_parcel": 0.373,
         "views": {
           "arrival": {
             "in": 27,
@@ -22857,7 +22857,7 @@
         "building_not_under_pin"
       ],
       "area_m2": 7527,
-      "ms": 24.2,
+      "ms": 20.9,
       "views": {
         "arrival": {
           "in": 30,
@@ -23068,7 +23068,7 @@
         "building_not_under_pin"
       ],
       "area_m2": 2851,
-      "ms": 14.8,
+      "ms": 14.6,
       "views": {
         "arrival": {
           "in": 13,
@@ -23846,7 +23846,7 @@
       "fallback": false,
       "flags": [],
       "area_m2": 6587,
-      "ms": 20.6,
+      "ms": 18.7,
       "parcel": {
         "reference_area_m2": 6872,
         "iou": 0.637,
@@ -23864,7 +23864,7 @@
       "fallback": false,
       "flags": [],
       "area_m2": 9437,
-      "ms": 50.1,
+      "ms": 37.8,
       "parcel": {
         "reference_area_m2": 10684,
         "iou": 0.563,
@@ -23885,7 +23885,7 @@
         "store_may_be_unit"
       ],
       "area_m2": 9082,
-      "ms": 55.2,
+      "ms": 52.8,
       "parcel": {
         "reference_area_m2": 4448,
         "iou": 0.49,
@@ -23903,7 +23903,7 @@
       "fallback": false,
       "flags": [],
       "area_m2": 1891,
-      "ms": 24.8,
+      "ms": 26.7,
       "parcel": {
         "reference_area_m2": 1771,
         "iou": 0.765,
@@ -23923,7 +23923,7 @@
         "building_not_under_pin"
       ],
       "area_m2": 4766,
-      "ms": 33.8,
+      "ms": 39.2,
       "parcel": {
         "reference_area_m2": 3079,
         "iou": 0.6,
@@ -23943,8 +23943,8 @@
         "large_building",
         "store_may_be_unit"
       ],
-      "area_m2": 15169,
-      "ms": 45.4,
+      "area_m2": 20644,
+      "ms": 66.9,
       "views": {
         "arrival": {
           "in": 35,
@@ -23999,10 +23999,10 @@
         },
         "centre": {
           "in": 61,
-          "caught": 16,
+          "caught": 29,
           "out": 16,
           "included": 0,
-          "wrong_near_edge": 12,
+          "wrong_near_edge": 1,
           "kinds": {
             "building": {
               "n": 1,
@@ -24014,11 +24014,11 @@
             },
             "service": {
               "n": 8,
-              "right": 1
+              "right": 8
             },
             "shared_parking_near": {
               "n": 26,
-              "right": 8
+              "right": 10
             },
             "shared_parking_far": {
               "n": 10,
@@ -24034,7 +24034,7 @@
             },
             "centre_road": {
               "n": 6,
-              "right": 0
+              "right": 4
             },
             "entrance": {
               "n": 2,
@@ -24089,7 +24089,7 @@
         },
         "default": {
           "in": 35,
-          "caught": 15,
+          "caught": 17,
           "out": 40,
           "included": 0,
           "wrong_near_edge": 1,
@@ -24104,7 +24104,7 @@
             },
             "shared_parking_near": {
               "n": 26,
-              "right": 8
+              "right": 10
             },
             "shared_parking_far": {
               "n": 10,
@@ -24141,9 +24141,9 @@
       },
       "parcel": {
         "reference_area_m2": 10296,
-        "iou": 0.557,
-        "area_ratio": 1.47,
-        "inside_parcel": 0.601,
+        "iou": 0.499,
+        "area_ratio": 2.01,
+        "inside_parcel": 0.499,
         "views": {
           "arrival": {
             "in": 35,
@@ -25348,7 +25348,7 @@
         "ml_footprint"
       ],
       "area_m2": 2939,
-      "ms": 12.2,
+      "ms": 12.1,
       "parcel": {
         "reference_area_m2": 3042,
         "iou": 0.328,
@@ -25830,7 +25830,7 @@
         "store_may_be_unit"
       ],
       "area_m2": 80077,
-      "ms": 114.4,
+      "ms": 123.7,
       "views": {
         "arrival": {
           "in": 33,
@@ -26696,10 +26696,11 @@
       "fallback": false,
       "flags": [
         "building_not_under_pin",
-        "shared_lot"
+        "shared_lot",
+        "near_houses"
       ],
-      "area_m2": 3463,
-      "ms": 121.2,
+      "area_m2": 3721,
+      "ms": 106.9,
       "views": {
         "arrival": {
           "in": 16,
@@ -26871,7 +26872,7 @@
         "building_not_under_pin"
       ],
       "area_m2": 3283,
-      "ms": 25.9,
+      "ms": 24.0,
       "views": {
         "arrival": {
           "in": 7,
