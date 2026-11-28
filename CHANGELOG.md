@@ -5,13 +5,13 @@
 ### Added
 
 - `sidewalks:` (`:out` by default, `:keep`): the premises stop at the sidewalk instead of the kerb. A sidewalk is a footpath beside a public road, within 5 m of its kerb; the cut stays 1 m off the building's wall. DC regional check, clear sites: over 10 m2 on official road 34% to 27%, on sidewalk 43% to 33%, nothing out 20% to 24%, whole official building inside 94% as before; the other 351 sites move the same way. Benchmark, 42 tuning and validation sites: 6 premises changed; own parking 2 and entrances 1 point fewer, and 4 walkway points lost at a shopping centre whose internal streets are mapped as public roads.
-- `alleys:` (`:out` by default, `:keep`): an alley bounds the premises like a public road. Overture reads only: Geofabrik's free shapefiles don't mark alleys. DC (Overture), clear sites: road 36% to 27%, nothing out 19% to 25%; with `sidewalks: :out`, road 22%, nothing out 27%.
+- `alleys: :out` (experimental, off by default): an alley bounds the premises like a public road. Overture reads only: Geofabrik's free shapefiles don't mark alleys. DC (Overture), clear sites: road 36% to 27%, nothing out 19% to 25%; with `sidewalks: :out`, road 22%, nothing out 27%. Benchmark: own parking, entrance and shared-parking points lost at 2 sites and nothing gained in the default view, so it stays off.
 - Map data now carries footpaths (Overture's and Geofabrik's footways) and, from Overture, which service roads are alleys. Cached on-demand builds without them are rebuilt on next use; rebuild your own files and catalogues with `curtilage build`.
-- `preset: :arrival`: the whole lot up to the kerb, sidewalk and alleys kept (the 0.10 default).
+- `preset: :arrival`: the whole lot up to the kerb, sidewalk kept (the 0.10 default).
 
 ### Changed
 
-- Default premises stop at the sidewalk and at alleys instead of the kerb (`sidewalks: :out`, `alleys: :out`); `preset: :arrival` gives the old behaviour. Benchmark default view now counts the public sidewalk as out, so its figures aren't comparable with 0.10's. Under the new view, old defaults against new: tuning 73.3% in caught / 13.8% out taken in to 71.7% / 11.8% (of 32 labelled sites, 4 better, 3 worse, 25 the same), validation 47.4% / 17.1% to 46.6% / 17.1%; core view tuning 90.3% to 88.6% in caught, out unchanged at 1.3%. The losses are entrance and own-parking points where a driveway mouth crosses the sidewalk, and walkway points at a shopping centre whose internal streets are mapped as public roads. The arrival view scores `preset: :arrival` and is unchanged.
+- Default premises stop at the sidewalk instead of the kerb (`sidewalks: :out`); `preset: :arrival` gives the old behaviour. Benchmark default view now counts the public sidewalk as out, so its figures aren't comparable with 0.10's. Under the new view, old defaults against new: tuning 73.3% in caught / 13.8% out taken in to 72.0% / 11.8% (of 32 labelled sites, 4 better, 1 worse, 27 the same), validation unchanged at 47.4% / 17.1%; core view tuning 90.3% to 88.9% in caught, out unchanged at 1.3%. The losses are one entrance and one own-parking point where a driveway mouth crosses the sidewalk, and walkway and landscaping points at a shopping centre whose internal streets are mapped as public roads. The arrival view scores `preset: :arrival` and is unchanged.
 
 ## [0.10.0] - 2026-11-27
 

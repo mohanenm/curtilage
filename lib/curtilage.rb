@@ -87,12 +87,11 @@ module Curtilage
   NAMED_OPTIONS = (Generator.choices.select { |_, allowed| allowed.all?(Symbol) }.keys + %i[method preset]).freeze
 
   PRESETS = {
-    # The building and its whole lot: parking up to the sidewalk, railways,
-    # alleys and a strip short of neighbours. The default.
+    # The building and its whole lot: parking up to the sidewalk, railways
+    # and a strip short of neighbours. The default.
     whole_lot: {},
-    # For arrival: like whole_lot, but the sidewalk in front and the alleys
-    # behind count as on site.
-    arrival: { sidewalks: :keep, alleys: :keep },
+    # For arrival: like whole_lot, but the sidewalk in front counts as on site.
+    arrival: { sidewalks: :keep },
     # The building plus a small margin, still trimmed at roads.
     tight: { method: :building, building_margin_m: 8 },
     # Like whole_lot, but a store in a shopping centre gets the whole centre.

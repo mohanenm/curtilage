@@ -41,7 +41,7 @@ class SidewalksTest < Minitest::Test
     assert_equal %w[footway footway], features.footways.map(&:highway)
   end
 
-  # Out is the default; the arrival preset keeps the sidewalk and alleys.
+  # Out is the default; the arrival preset keeps the sidewalk.
   def test_arrival_keeps_the_sidewalk_and_unknown_values_are_refused
     assert_equal Curtilage.generate(PIN, scene).ring, Curtilage.generate(PIN, raw, preset: :arrival).ring
     refute_equal Curtilage.generate(PIN, scene).ring, Curtilage.generate(PIN, raw).ring
@@ -49,12 +49,12 @@ class SidewalksTest < Minitest::Test
   end
 
   # A service road Overture marks as an alley, 20 m north of the building,
-  # bounds the premises like a public road (2.5 m short); alleys: :keep
-  # treats it as a service road.
+  # bounds the premises like a public road (2.5 m short) with alleys: :out;
+  # by default it's a service road.
   def test_alleys_bound_the_premises
     alley = road(9, "service", [[-200, 20], [200, 20]]).merge("feature" => "alley")
-    kept = Curtilage.generate(PIN, scene + [alley], method: :grow_trim, alleys: :keep)
-    out = Curtilage.generate(PIN, scene + [alley], method: :grow_trim)
+    kept = Curtilage.generate(PIN, scene + [alley], method: :grow_trim)
+    out = Curtilage.generate(PIN, scene + [alley], method: :grow_trim, alleys: :out)
 
     assert_operator xy(kept).map(&:last).max, :>, 30
     assert_in_delta 17.5, xy(out).map(&:last).max, 0.2

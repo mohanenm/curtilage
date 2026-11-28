@@ -117,7 +117,7 @@ bundle exec rake "benchmark:regional:table[dc]"     # the latest run of each, si
 
 Every option that might change results on this data, run alone on the same sites, then two combinations the single runs pointed to. ML footprints (none in the region's build), `candidates` (the main result doesn't change) and `unit_m` (the store zone only) aren't run. The parcel options use the official parcels, which the neighbour measure also uses, so their neighbour figures aren't independent; their road and sidewalk figures are.
 
-DC, 105 clear sites (19 vintage left out), share of sites. The option rows were run on the 0.10 defaults (sidewalk and alleys kept, now `preset: :arrival`) and a build without footpaths; the first row is the current default, on a build of 2026-11-26 with them (the region's Geofabrik build marks no alleys, so only the sidewalk rule acts):
+DC, 105 clear sites (19 vintage left out), share of sites. The option rows were run on the 0.10 defaults (sidewalk kept, now `preset: :arrival`) and a build without footpaths; the first row is the current default, on a build of 2026-11-26 with them:
 
 | Run | Whole building | Everything in | Nothing out | Road leak | Sidewalk leak | Neighbour leak | Entrances found / right | Seconds |
 |---|---|---|---|---|---|---|---|---|

@@ -118,7 +118,7 @@ module Curtilage
       unit_m: nil,                   # store zone of a large building: this much frontage round the pin (nil: all)
       entrances: :near,              # :near, or :all (follow driveways to every entrance; premises not convex)
       sidewalks: :out,               # :out (premises stop at the sidewalk), or :keep (they reach the kerb)
-      alleys: :out,                  # :out (alleys bound the site; Overture only), or :keep (alleys are service roads)
+      alleys: :keep,                 # :keep (alleys are service roads), or :out (alleys bound the site; Overture only)
       parcel_mode: :clip,            # with parcels: :clip, or :grow (also take in the paving inside the site's parcels)
       shared_checks: false,          # mark large and shared buildings as estimates (flags, confidence, explanation)
     }.freeze
