@@ -16,6 +16,7 @@ module Curtilage
     SIDEWALK_HALF_M = 1          # premises stop this far short of a sidewalk's centreline
     SIDEWALK_KERB_M = 5          # a sidewalk lies within this of the road's kerb (its half width by class)
     SIDEWALK_WALL_M = 1          # the trim stays this far off the building's wall: OSM walls sit a little off
+    SIDEWALK_DEPTH_M = 10        # a cut reaching further in than this isn't taking the strip by the kerb
 
     module_function
 
@@ -52,16 +53,14 @@ module Curtilage
 
     # Each sidewalk stretch beside the building, nearest first, trims like a
     # road: SIDEWALK_HALF_M short of its line, SIDEWALK_WALL_M off the
-    # building's wall, never past the pin.
+    # building's wall, never past the pin. A cut reaching more than
+    # SIDEWALK_DEPTH_M in (a path curving off, a lot running past the
+    # street's line) would take the lot, not the strip by the kerb: skipped.
     def trim_at_sidewalks(poly, features, target, opts, log)
       stretches = sidewalks(features, target).flat_map { |walk| road_runs(walk, target).map { |run| [walk, run] } }
       stretches.sort_by { |_, run| run.map { |p| Geometry.distance_to_edges(target.hull, p) }.min }.each do |walk, run|
-        reaches = run.any? { |p| Geometry.contains?(poly, p) || Geometry.distance_to_edges(poly, p) < SIDEWALK_HALF_M }
-        next unless reaches
-
-        trimmed, = trim_along(poly, fit_direction(run, target), target, SIDEWALK_HALF_M,
-                              [SIDEWALK_WALL_M, opts[:pin_clearance_m]])
-        next if trimmed.nil? || trimmed.equal?(poly) || trimmed.size < 3
+        trimmed = sidewalk_cut(poly, run, target, opts)
+        next if trimmed.nil? || too_deep?(poly, trimmed, walk, log)
 
         areas = { area_before_m2: m2(poly), area_after_m2: m2(trimmed) }
         log.note("stopped at the sidewalk along the street (path #{walk.id})",
@@ -69,6 +68,26 @@ module Curtilage
         poly = trimmed
       end
       poly
+    end
+
+    # The premises cut at one stretch, or nil where it doesn't reach them.
+    def sidewalk_cut(poly, run, target, opts)
+      reaches = run.any? { |p| Geometry.contains?(poly, p) || Geometry.distance_to_edges(poly, p) < SIDEWALK_HALF_M }
+      return nil unless reaches
+
+      trimmed, = trim_along(poly, fit_direction(run, target), target, SIDEWALK_HALF_M,
+                            [SIDEWALK_WALL_M, opts[:pin_clearance_m]])
+      trimmed unless trimmed.nil? || trimmed.equal?(poly) || trimmed.size < 3
+    end
+
+    # The furthest corner cut off, from what's left.
+    def too_deep?(poly, trimmed, walk, log)
+      depth = poly.reject { |p| Geometry.contains?(trimmed, p) }.map { |p| Geometry.distance_to_edges(trimmed, p) }.max
+      return false unless depth && depth > SIDEWALK_DEPTH_M
+
+      log.note("kept the ground by path #{walk.id}: stopping at it would cut #{depth.round} m into the lot",
+               step: "keep_sidewalk", rule: "sidewalks", features: [walk.id])
+      true
     end
   end
 end

@@ -34,6 +34,21 @@ class SidewalksTest < Minitest::Test
     assert_in_delta(-8.5, min_y(Curtilage.generate(PIN, near, method: :grow_trim)), 0.05)
   end
 
+  # A cut 5 m deep takes the strip by the kerb; one 15 m deep would take
+  # the lot, so it's skipped, with a step saying so.
+  def test_a_cut_deep_into_the_lot_is_skipped
+    square = [[-20, -20], [20, -20], [20, 20], [-20, 20]]
+    cut = ->(y) { Curtilage::Geometry.clip_half_plane(square, [0, y], [0, -1]) }
+    notes = []
+    log = Object.new
+    log.define_singleton_method(:note) { |text, **step| notes << step.merge(text: text) }
+    walk = Curtilage::Features::Line.new(id: 7, highway: "footway", name: nil, xy: [])
+
+    refute Curtilage::Generator.too_deep?(square, cut.call(-15), walk, log)
+    assert Curtilage::Generator.too_deep?(square, cut.call(-5), walk, log)
+    assert_equal(["keep_sidewalk"], notes.map { |n| n[:step] })
+  end
+
   def test_only_paths_along_a_road_are_sidewalks
     features = Curtilage::Features.new(PIN, raw)
 
