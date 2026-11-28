@@ -88,9 +88,9 @@ On the 24 held-out sites curtilage catches as many of the inside points as a 50 
 |---|---|---|---|---|
 | Nothing taken in that should stay out | 24% | 14% | 0% / 1% | 96% / 86% |
 | More than 10 m2 on official road | 27% | 54% | 99% / 97% | 2% / 11% |
-| More than 10 m2 on sidewalk | 33% | 59% | 80% / 92% | 12% / 15% |
+| More than 10 m2 on sidewalk | 33% | 60% | 80% / 92% | 12% / 15% |
 | More than 10 m2 on a neighbour's building or another parcel's paving | 64% | 64% | 97% / 87% | 2% / 7% |
-| Whole official building inside | 93% | 72% | 92% / 55% | 62% / 24% |
+| Whole official building inside | 94% | 72% | 92% / 55% | 62% / 24% |
 
 Road and sidewalk are measured on the official polygons shrunk by 2 m, to allow for the offset between OpenStreetMap and DC's maps, so a quarter of clear premises still reach more than 2 m past the official kerb. The premises stop at the sidewalk only where it's mapped as its own path, and this region's build marks no alleys; with the sidewalk kept (`preset: :arrival`, the 0.10 default), road 34% and 58%, sidewalk 43% and 71%, nothing out 20% and 12%. For the 351 others, which parcel is the site's is a guess (the one under the pin), so their neighbour and building figures are rougher than the road ones. Left out of every figure: 19 clear and 49 sampled sites where the OpenStreetMap building and the official one overlap under half (built or demolished since, or the wrong building in OpenStreetMap). DC folds a driveway under 200 feet into the parking lot it leads to, and OpenStreetMap's DC buildings were imported from DC GIS, so building agreement there isn't independent.
 

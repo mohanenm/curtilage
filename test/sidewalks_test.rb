@@ -26,6 +26,14 @@ class SidewalksTest < Minitest::Test
     assert out.ok?
   end
 
+  # A sidewalk 1.5 m from the wall: the trim stays 1 m off the wall
+  # rather than going the full 1 m past the sidewalk's line.
+  def test_the_trim_stays_off_the_wall
+    near = scene + [road(5, "residential", [[-200, -17], [200, -17]]), footway(6, [[-200, -9], [200, -9]])]
+
+    assert_in_delta(-8.5, min_y(Curtilage.generate(PIN, near, method: :grow_trim)), 0.05)
+  end
+
   def test_only_paths_along_a_road_are_sidewalks
     features = Curtilage::Features.new(PIN, raw)
 

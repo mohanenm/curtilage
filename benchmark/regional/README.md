@@ -121,7 +121,7 @@ DC, 105 clear sites (19 vintage left out), share of sites. The option rows were 
 
 | Run | Whole building | Everything in | Nothing out | Road leak | Sidewalk leak | Neighbour leak | Entrances found / right | Seconds |
 |---|---|---|---|---|---|---|---|---|
-| default (0.11) | 93% | 70% | 24% | 27% | 33% | 64% | 47% / 70% | 62 |
+| default (0.11) | 94% | 71% | 24% | 27% | 33% | 64% | 47% / 70% | 63 |
 | 0.10 default (`preset: :arrival`) | 94% | 70% | 20% | 34% | 43% | 64% | 47% / 70% | 50 |
 | `parcels:`, `parcel_mode: :grow`, `road_offset_m: 9`, `snap_m: 20` | 96% | 83% | 27% | 21% | 32% | 65% | 45% / 71% | 265 |
 | `parcels:`, `parcel_mode: :clip`, `snap_m: 20` | 85% | 59% | 41% | 18% | 19% | 48% | 47% / 70% | 2224 |
@@ -150,7 +150,7 @@ DC, the sample of unclear sites (351 scored, 49 vintage left out of 400), defaul
 
 | Run | Whole building | Everything in | Nothing out | Road leak | Sidewalk leak | Neighbour leak |
 |---|---|---|---|---|---|---|
-| default (0.11) | 72% | 60% | 14% | 54% | 59% | 64% |
+| default (0.11) | 72% | 60% | 14% | 54% | 60% | 64% |
 | 0.10 default (`preset: :arrival`) | 73% | 61% | 12% | 58% | 71% | 65% |
 | 50 m circle | 55% | 50% | 1% | 97% | 92% | 87% |
 | the parcel alone | 24% | 24% | 86% | 11% | 15% | 7% |

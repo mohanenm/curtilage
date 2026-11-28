@@ -15,6 +15,7 @@ module Curtilage
     SIDEWALK_ALONG = 0.7         # ... for at least this share of its points
     SIDEWALK_HALF_M = 1          # premises stop this far short of a sidewalk's centreline
     SIDEWALK_KERB_M = 5          # a sidewalk lies within this of the road's kerb (its half width by class)
+    SIDEWALK_WALL_M = 1          # the trim stays this far off the building's wall: OSM walls sit a little off
 
     module_function
 
@@ -50,15 +51,16 @@ module Curtilage
     def kerb_reach(road) = ROAD_HALF_WIDTH_M.fetch(road.highway, ROAD_HALF_WIDTH_M["link"]) + SIDEWALK_KERB_M
 
     # Each sidewalk stretch beside the building, nearest first, trims like a
-    # road: SIDEWALK_HALF_M short of its line, right up to the building's
-    # wall if need be, never past the pin.
+    # road: SIDEWALK_HALF_M short of its line, SIDEWALK_WALL_M off the
+    # building's wall, never past the pin.
     def trim_at_sidewalks(poly, features, target, opts, log)
       stretches = sidewalks(features, target).flat_map { |walk| road_runs(walk, target).map { |run| [walk, run] } }
       stretches.sort_by { |_, run| run.map { |p| Geometry.distance_to_edges(target.hull, p) }.min }.each do |walk, run|
         reaches = run.any? { |p| Geometry.contains?(poly, p) || Geometry.distance_to_edges(poly, p) < SIDEWALK_HALF_M }
         next unless reaches
 
-        trimmed, = trim_along(poly, fit_direction(run, target), target, SIDEWALK_HALF_M, [0, opts[:pin_clearance_m]])
+        trimmed, = trim_along(poly, fit_direction(run, target), target, SIDEWALK_HALF_M,
+                              [SIDEWALK_WALL_M, opts[:pin_clearance_m]])
         next if trimmed.nil? || trimmed.equal?(poly) || trimmed.size < 3
 
         areas = { area_before_m2: m2(poly), area_after_m2: m2(trimmed) }
