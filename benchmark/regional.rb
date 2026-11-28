@@ -16,7 +16,7 @@ module CurtilageBenchmark
   DC_BUILDING_CLASSES = { 2000 => "building", 2010 => "structure", 2020 => "structure", 2030 => "parking_garage",
                           2040 => "structure", 2050 => "canopy" }.freeze
   DRCOG = "https://gis.drcog.org/server/rest/services/RDC"
-  DENVER_BOX = [-105.11, 39.61, -104.60, 39.92].freeze # City and County of Denver, with some of its neighbours
+  DENVER_BOX = [-105.03, 39.65, -104.87, 39.76].freeze # central and south-east Denver: downtown to suburban streets
   # DRCOG 2024 roofprints, Bldg_Type => class (the rest are buildings).
   DENVER_BUILDING_CLASSES = Hash.new("building").merge("Garage/Shed" => "shed", "Parking Structure" => "parking_garage",
                                                        "Tank" => "structure", "Foundation/Ruin" => "structure").freeze
@@ -65,41 +65,62 @@ module CurtilageBenchmark
   def regional_dir(region) = File.join(ROOT, "data", "regional", region)
 
   # Fetches every layer of the region not fetched yet, recording each one's
-  # source, date, feature count and SHA256 in manifest.json.
+  # source, date, feature count and SHA256 in manifest.json. A fetch cut
+  # off (big layers take hours) carries on from its last page next time.
   def fetch_regional(region, dir: regional_dir(region))
     layers = REGIONAL_LAYERS.fetch(region) { raise ArgumentError, "no regional layers for #{region.inspect}" }
     FileUtils.mkdir_p(dir)
     path = File.join(dir, "manifest.json")
     manifest = File.exist?(path) ? JSON.parse(File.read(path)) : {}
     layers.reject { |l| manifest.key?(l[:name]) }.each do |layer|
-      file = File.join(dir, "#{layer[:name]}.ndjson")
-      kept, dropped = File.open("#{file}.part", "w") { |out| fetch_layer(layer, out) }
-      File.rename("#{file}.part", file)
-      manifest[layer[:name]] = { "source" => layer[:url], "fetched_at" => Time.now.utc.iso8601, "features" => kept,
-                                 "dropped" => dropped, "sha256" => Digest::SHA256.file(file).hexdigest }
+      manifest[layer[:name]] = fetch_to_file(layer, File.join(dir, "#{layer[:name]}.ndjson"))
       File.write(path, "#{JSON.pretty_generate(manifest)}\n")
     end
     manifest
   end
 
+  # The layer into file, through file.part and its state; returns its manifest entry.
+  def fetch_to_file(layer, file)
+    state = "#{file}.part.state"
+    progress = File.exist?(state) && File.exist?("#{file}.part") ? JSON.parse(File.read(state)) : nil
+    File.truncate("#{file}.part", progress["bytes"]) if progress # drops a page cut off before its state was saved
+    kept, dropped = File.open("#{file}.part", progress ? "a" : "w") { |out| fetch_layer(layer, out, progress, state) }
+    File.rename("#{file}.part", file)
+    FileUtils.rm_f(state)
+    { "source" => layer[:url], "fetched_at" => Time.now.utc.iso8601, "features" => kept, "dropped" => dropped,
+      "sha256" => Digest::SHA256.file(file).hexdigest }
+  end
+
   # Writes the layer's features to out, one JSON object per line; returns
-  # [kept, dropped]. Pages are in OBJECTID order: a page that doesn't move
-  # past the last one (a server ignoring the offset) stops the fetch.
-  def fetch_layer(layer, out)
-    offset = kept = 0
-    last = -1
+  # [kept, dropped]. Each page asks for OBJECTIDs past the last page's (a
+  # deep offset slows servers down page by page); a page that doesn't move
+  # past it (a server ignoring the filter) stops the fetch. After each page
+  # the progress goes to the state file; given progress, the fetch carries on.
+  def fetch_layer(layer, out, progress = nil, state = nil)
+    progress ||= { "last" => -1, "kept" => 0, "dropped" => 0 }
+    where = layer.fetch(:where, "1=1")
     page = layer.fetch(:page, REGIONAL_PAGE)
     loop do
-      doc, page = regional_page(layer, offset, page)
+      after = Integer(progress["last"])
+      doc, page = regional_page(layer.merge(where: "(#{where}) AND OBJECTID > #{after}"), 0, page)
       features = Array(doc["features"])
-      last = moved_on(layer, offset, features, last)
-      rows = features.filter_map { |f| regional_row(layer, f) }
-      rows.each { |row| out.puts(JSON.generate(row)) }
-      kept += rows.size
-      offset += features.size
+      progress["last"] = moved_on(layer, features, after)
+      write_page(layer, features, out, progress, state)
       break unless more?(doc, features, page)
     end
-    [kept, offset - kept]
+    progress.values_at("kept", "dropped")
+  end
+
+  def write_page(layer, features, out, progress, state)
+    rows = features.filter_map { |f| regional_row(layer, f) }
+    rows.each { |row| out.puts(JSON.generate(row)) }
+    progress["kept"] += rows.size
+    progress["dropped"] += features.size - rows.size
+    return unless state
+
+    out.flush
+    progress["bytes"] = out.pos
+    File.write(state, JSON.generate(progress))
   end
 
   # Servers say there's more at the top (ArcGIS Server) or in properties
@@ -111,9 +132,9 @@ module CurtilageBenchmark
   end
 
   # The page's highest OBJECTID, after checking it starts past last.
-  def moved_on(layer, offset, features, last)
+  def moved_on(layer, features, last)
     ids = features.map { |f| f.dig("properties", "OBJECTID").to_i }
-    raise "#{URI(layer[:url]).host}: page at #{offset} repeats earlier features" if ids.any? && ids.min <= last
+    raise "#{URI(layer[:url]).host}: page after id #{last} repeats earlier features" if ids.any? && ids.min <= last
 
     ids.max || last
   end
