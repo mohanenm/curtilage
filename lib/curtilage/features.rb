@@ -42,20 +42,30 @@ module Curtilage
 
     # parcels: property lines the caller supplied ("parcel" features; see
     # Generator, which clips the premises to the building's parcel).
-    attr_reader :pin, :buildings, :ml_buildings, :parking, :roads, :railways, :parcels, :dropped, :sha256
+    # footways: footpaths ("sidewalk" features, which Overture marks as
+    # sidewalks, and "footway" ones, which may be), kept apart from roads so
+    # no driveway or service-road rule sees them; see sidewalks.
+    # alleys: service roads Overture marks as alleys; they're in roads too,
+    # as "service", so only alleys: :out treats them apart.
+    attr_reader :pin, :buildings, :ml_buildings, :parking, :roads, :railways, :parcels, :footways, :alleys,
+                :dropped, :sha256
 
-    # [[canonical JSON, feature], ...] sorted by the JSON: one order whatever
-    # order the features came in (DuckDB promises none), so the rules see the
-    # same input every time.
-    def self.in_order(features)
-      Array(features).map { |f| [JSON.generate(canonical(f), allow_nan: true), f] }.sort_by(&:first)
-    end
+    # One order whatever order the features came in (DuckDB promises none),
+    # so the rules see the same input every time.
+    module Order
+      module_function
 
-    def self.canonical(value)
-      case value
-      when Hash then value.to_h { |k, v| [k.to_s, canonical(v)] }.sort.to_h
-      when Array then value.map { |v| canonical(v) }
-      else value
+      # [[canonical JSON, feature], ...] sorted by the JSON.
+      def in_order(features)
+        Array(features).map { |f| [JSON.generate(canonical(f), allow_nan: true), f] }.sort_by(&:first)
+      end
+
+      def canonical(value)
+        case value
+        when Hash then value.to_h { |k, v| [k.to_s, canonical(v)] }.sort.to_h
+        when Array then value.map { |v| canonical(v) }
+        else value
+        end
       end
     end
 
@@ -67,13 +77,20 @@ module Curtilage
       @roads = []
       @railways = []
       @parcels = []
+      @footways = []
+      @alleys = []
       @dropped = 0
       @seen = {}
-      ordered = self.class.in_order(features)
+      ordered = Order.in_order(features)
       @sha256 = Digest::SHA256.hexdigest(ordered.map(&:first).join("\n"))
-      ordered.first(MAX_FEATURES).each { |pair| add(pair.last) }
+      # Footpaths are numerous in cities and the least needed: they come
+      # last, so the cap never drops a building or road for one.
+      paths, rest = ordered.partition { |_, f| FOOTWAY_KINDS.include?(field(f, :feature).to_s) }
+      (rest + paths).first(MAX_FEATURES).each { |pair| add(pair.last) }
       @dropped += [ordered.size - MAX_FEATURES, 0].max
     end
+
+    FOOTWAY_KINDS = %w[sidewalk footway].freeze
 
     # Roads that bound a site (Generator::PUBLIC_HIGHWAYS), not service
     # roads or driveways.
@@ -89,7 +106,7 @@ module Curtilage
       copy = dup
       copy.instance_variable_set(:@pin, Geometry.lnglat([point], pin, 9).first)
       copy.instance_variable_set(:@public_roads, nil)
-      %i[@buildings @ml_buildings @parking @roads @railways @parcels].each do |name|
+      %i[@buildings @ml_buildings @parking @roads @railways @parcels @footways @alleys].each do |name|
         list = instance_variable_get(name).map { |f| f.class.new(**f.to_h, xy: f.xy.map { |x, y| [x - dx, y - dy] }) }
         copy.instance_variable_set(name, list)
       end
@@ -126,15 +143,22 @@ module Curtilage
       return @dropped += 1 unless Geometry.valid_coordinates?(coords)
 
       xy = Geometry.project(coords, pin)
-      if %w[road railway].include?(kind)
+      if %w[road railway sidewalk footway alley].include?(kind)
         return @dropped += 1 if xy.size < 2
 
-        line = Line.new(id: field(feature, :id), highway: field(feature, :highway)&.to_s,
-                        name: field(feature, :name), xy: xy)
-        (kind == "road" ? @roads : @railways) << line
+        add_line(feature, kind, xy)
       else
         add_polygon(feature, kind, xy)
       end
+    end
+
+    # A footpath's highway is its kind ("sidewalk", marked as one, or
+    # "footway"); an alley is a service road that's also listed apart.
+    def add_line(feature, kind, xy)
+      highway = FOOTWAY_KINDS.include?(kind) ? kind : field(feature, :highway)&.to_s
+      line = Line.new(id: field(feature, :id), highway: highway, name: field(feature, :name), xy: xy)
+      @alleys << line if kind == "alley"
+      { "road" => @roads, "alley" => @roads, "railway" => @railways }.fetch(kind, @footways) << line
     end
 
     def add_polygon(feature, kind, xy)

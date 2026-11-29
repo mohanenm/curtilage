@@ -48,7 +48,7 @@ Pick the most specific kind that fits. "This site" means the business the site's
 | shared_parking_near | in | in | in | - |
 | shared_parking_far | out | out | in | - |
 | centre_road | - | - | in | - |
-| sidewalk | - | - | - | - |
+| sidewalk | out | - | - | - |
 | public_road | out | out | out | out |
 | neighbour_lot | out | out | out | out |
 | neighbour_building | out | out | out | out |
@@ -68,7 +68,7 @@ Pick the most specific kind that fits. "This site" means the business the site's
 - `service` is ignored in the default view for now: the goal says "customer-facing", but today's rules take service yards in, and ignoring them rewards neither.
 - `centre_building` is out for default and arrival (another business's building is never this site's premises) and in for centre; core ignores it, as the views disagree. Sites labelled before it existed used `neighbour_building` for these points.
 - `centre_entrance` is in for centre only: a store's share of a centre needn't reach the centre's gates, and the other views don't penalise taking them in either.
-- `sidewalk` is ignored everywhere: it lies within GPS error of the kerb, so it can't tell a good outline from a bad one.
+- `sidewalk` is out in the default view, which since 0.11 stops at the sidewalk, and ignored elsewhere: for arrival the pavement in front counts as on site, and it lies within GPS error of the kerb.
 - `tight` has no view: it's a shape, not a use, and stays unscored until someone needs it scored.
 
 ## How to label a site

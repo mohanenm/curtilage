@@ -2,25 +2,31 @@
 
 ## [Unreleased]
 
+### Added
+
+- `sidewalks:` (`:out` by default, `:keep`): the premises stop at the sidewalk instead of the kerb. A sidewalk is a footpath beside a public road, within 5 m of its kerb; the cut stays 1 m off the building's wall, and a cut that would reach more than 10 m into the premises is skipped (step `keep_sidewalk`). Regional check, clear sites, sidewalk kept against stopped at: DC (105) over 10 m2 on official road 34% to 27%, on sidewalk 43% to 34%, nothing out 20% to 24%, whole building inside 94% both; Denver (179, central and south-east) road 37% to 34%, sidewalk 21% to 12%, nothing out 17% to 19%, everything in 74% to 72%; six Connecticut towns (315) road 9% to 8%, everything in 59% to 58%. Of the ground removed, 95% (DC), 91% (Denver) and 82% (Connecticut) lies off the business's parcel; the business's own parking removed is 600 to 1,300 m2 per region, over 19 to 55 sites.
+- `alleys: :out` (experimental, off by default): an alley bounds the premises like a public road. Overture reads only: Geofabrik's free shapefiles don't mark alleys. DC (Overture), clear sites: road 36% to 27%, nothing out 19% to 25%; with `sidewalks: :out`, road 22%, nothing out 27%. Benchmark: own parking, entrance and shared-parking points lost at 2 sites and nothing gained in the default view, so it stays off.
+- Map data now carries footpaths (Overture's and Geofabrik's footways) and, from Overture, which service roads are alleys. Cached on-demand builds without them are rebuilt on next use; rebuild your own files and catalogues with `curtilage build`.
+- `preset: :arrival`: the whole lot up to the kerb, sidewalk kept (the 0.10 default).
+
+### Changed
+
+- Default premises stop at the sidewalk instead of the kerb (`sidewalks: :out`); `preset: :arrival` gives the old behaviour. Benchmark default view now counts the public sidewalk as out, so its figures aren't comparable with 0.10's. Under the new view, old defaults against new: tuning 73.3% in caught / 13.8% out taken in to 72.9% / 12.3% (of 32 labelled sites, 4 better, none worse), validation unchanged at 47.4% / 17.1%; core view tuning 90.3% to 89.7% in caught, out unchanged at 1.3%. The loss is one entrance and one own-parking point at a gas station whose driveway mouth crosses the sidewalk. The arrival view scores `preset: :arrival` and is unchanged.
+
 ## [0.10.0] - 2026-11-27
 
 Release check: the held-out sets (24 sites) score the same as in 0.9.0 (default view 80.2% caught, 6.8% taken in; core 84.9%, 3.6%).
 
 ### Breaking
 
-- Removed three experimental options, all off by default, whose own evidence was against them (default results don't change):
-  - `method: :partition`: on the tuning sites it caught a little less of the lot than the default (71.7% against 73.3%); in the DC regional check more premises reached onto the road (44% of clear sites against 34%) and fewer took in everything (59% against 70%); and it was slow. Its one gain, on the 7 validation sites, rests on 7 sites.
-  - `neighbour_cut: :notch`: in the DC check, fewer premises took in nothing that should stay out (17% against 20%) and more reached onto the road (42% against 34%).
-  - `touching_neighbours: :cut`: it lost whole buildings where OpenStreetMap draws one building in parts (DC: whole building inside 90% against 94%).
+- Removed `neighbour_cut: :notch` (experimental, off by default since 0.6.0; default results don't change): in the DC regional check, fewer premises took in nothing that should stay out (17% against 20%) and more reached onto the road (42% against 34%). Two other experimental options, `method: :partition` and `touching_neighbours: :cut`, were added and removed during this release cycle and never shipped.
 
 ### Added
 
 - `pin_quality.warnings`: `second_building` (another building nearly as close as the nearest) or `reach_limit` (the nearest building about `building_max_distance_m` away, either side), where a pin moved 3 m could give a different result. On the 42 tuning and validation sites, the 5 warned are exactly the 5 whose building or validity changes when the pin moves 3 m. A new confidence factor, `steady_pin` (0.10), is met when there's no warning; validation sites, confidence against error (Spearman), -0.67 to -0.82.
 - Flag `crosses_road`: the premises hold 5 m or more of a public road's centreline. It happens when the pin is on the road or across it from its building, which keeps both sides; the step now says which. Benchmark polygons unchanged; one site (a pin on the road) newly flagged.
 - README images: a 50 m circle and curtilage's outline over USGS imagery at the benchmark's median tuning site, and part of Arlington, Virginia, drawn with every business's outline. The website has the whole county as an interactive map (`docs/map/`), over OpenStreetMap or USGS imagery.
-- `touching_neighbours: :cut` (experimental, off by default): a neighbouring building that touches the site's building, which a line cut can't split off, has its footprint cut out of the premises. Tuning sites, default view: out taken 6.0% to 5.6%, in caught unchanged; 2 of 32 sites changed, both better.
 - `shared_checks` also flags `takes_in_building`: the premises hold the centre of another building that isn't a canopy or car park.
-- `method: :partition` (experimental, never a fallback): the ground round the building is shared with every other building nearby by the shortest path that doesn't cross a public road or railway, and the site keeps up to twice its even share. Non-convex premises that follow the ground. Benchmark, default view, caught / taken: tuning 71.7% / 6.3% (default method 73.3% / 6.0%), validation 72.1% / 13.0% (47.4% / 14.5%); core view, validation 77.5% / 5.1% (60.2% / 8.9%). It rescues sites where the default method's rectangle and straight cuts miss the lot, and costs a few points on many ordinary ones.
 - Public benchmark: spot-check of held-out set 2 (80 points): the second labeller gave the same kind for 65% of points, and put 85% of those it answered on the same side of the default view (`benchmark/spot_checks.md`).
 - Public benchmark: a regional check against official planimetric data (`benchmark/regional/`, sources and terms in its README). `benchmark:regional:fetch` downloads whole layers from DC GIS (CC BY 4.0), keeping each feature's class and geometry only; `benchmark:regional:sites` sorts Overture places into clear sites (one official building, a parcel with no other business, parking or driveway on it) and unclear ones. DC: 124 clear, 3,966 unclear.
 - Regional check: `benchmark:regional:run` scores curtilage and baselines (50 m and 75 m circles, the building alone, the parcel alone) against the official polygons (building, own pavement, road, sidewalk and neighbour leak, structures, entrances), with a 2 m alignment tolerance; `benchmark:regional:table` puts runs side by side.
@@ -29,7 +35,7 @@ Release check: the held-out sets (24 sites) score the same as in 0.9.0 (default 
 
 ### Changed
 
-- Docs: the accuracy claims restated. The README reports the regional check's 105 clear DC sites and a sample of 351 others side by side (road leak 33% and 58%, nothing out 21% and 12%), with the 2 m allowance and the sites left out; held-out sets are described as labelled without results on screen, corrected once (set 2) and scored a few times with the rules frozen, not "blind and scored once"; the benchmark's outside figures are called shares of labelled points; the 164 private sites are said to have judged rule changes.
+- Docs: the accuracy claims restated. The README reports the regional check's 105 clear DC sites and a sample of 351 others side by side (road leak 34% and 58%, nothing out 20% and 12%), with the 2 m allowance and the sites left out; held-out sets are described as labelled without results on screen, corrected once (set 2) and scored a few times with the rules frozen, not "blind and scored once"; the benchmark's outside figures are called shares of labelled points; the 164 private sites are said to have judged rule changes.
 - Docs: confidence is described as uncalibrated. On the benchmark it no longer orders sites by error (rank correlation +0.12 on the tuning sites, -0.67 on the 7 validation sites, with or without `shared_checks`), so the "twice the errors" and `shared_checks` claims are withdrawn.
 
 ### Fixed
@@ -38,7 +44,7 @@ Release check: the held-out sets (24 sites) score the same as in 0.9.0 (default 
 - Taking in the lot no longer shrinks the premises. A road beyond the first trim could cut the lot's fence along a line back through ground already held, and which road did depended on the pin: one tuning site lost 60% of its premises when its pin moved 3 m east. Pins moved 3 m (42 sites, 8 directions): results changing a lot with the same building 3 to 0, all changes 17 to 14. Benchmark: one site gains 132 m2; no labelled point changes.
 - Overture reads split a batch whose output passes the 200 MB cap into halves, down to one site, as reads of built files already did; a dense batch no longer fails the whole call.
 - Lookups in built files no longer stop in dense cities: a batch of pins whose DuckDB output passed the 200 MB cap stopped the whole run (seen with 500 pins in Washington DC). It is now read again in halves, down to one pin; only a single pin over the cap still fails, as `Curtilage::OutputTooLarge`.
-- Profiles and the HTTP API accept every option whose value is a name (`entrances`, `neighbour_cut`, `touching_neighbours`, `parcel_mode`), not only the first few: given as text, they failed the option check.
+- Profiles and the HTTP API accept every option whose value is a name (`entrances`, `parcel_mode` and the rest), not only the first few: given as text, they failed the option check.
 - `benchmark:parcel_modes` no longer runs the removed `parcel_mode: :start`.
 - `curtilage serve` gives a request 10 s in all to arrive, not 10 s between reads: a client sending a byte every few seconds could hold one of the four slots for hours.
 - Overture data files are read only from the `overturemaps-us-west-2` bucket the catalogue names, not any bucket whose name starts `overturemaps-`.

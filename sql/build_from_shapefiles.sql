@@ -32,6 +32,12 @@ COPY (
                      'service', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link')
       AND tunnel = 'F' AND bridge = 'F'
     UNION ALL
+    -- Footpaths at ground level (the free shapefiles don't say which are
+    -- sidewalks: the rules tell from the shape, a path along a public road).
+    SELECT osm_id::BIGINT, 'footway', fclass, name, geom
+    FROM roads_src
+    WHERE fclass = 'footway' AND tunnel = 'F' AND bridge = 'F'
+    UNION ALL
     -- Railways at ground level bound premises like public roads. Trams run
     -- in the street, which is already a road.
     SELECT osm_id::BIGINT, 'railway', fclass, name, geom

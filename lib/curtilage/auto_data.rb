@@ -130,7 +130,8 @@ module Curtilage
       meta = JSON.parse(File.read(metadata_file, encoding: "utf-8"))
       parquet = File.join(@cache_dir, File.basename(meta["parquet"].to_s))
       built = Time.parse(meta["built_at"].to_s)
-      Time.now - built < @opts[:max_age_days] * 86_400 && File.file?(parquet) &&
+      # A build from before footpaths were kept (0.11) can't find sidewalks.
+      meta["footways"] == true && Time.now - built < @opts[:max_age_days] * 86_400 && File.file?(parquet) &&
         File.size(parquet) == meta["parquet_bytes"]
     rescue ArgumentError, TypeError, JSON::ParserError
       false

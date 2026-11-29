@@ -97,7 +97,7 @@ Every clear site and a seeded sample of 400 unclear ones (seed 20261126) are gen
 
 - **Building:** the share of the official building inside the premises (whole when 98% or more), and the store zone's IoU with it.
 - **Own pavement:** the share of the parcel's official parking and driveway inside the premises.
-- **Road and sidewalk leak:** premises area on official road or alley, and on sidewalk, measured on those polygons shrunk by the alignment tolerance; a site leaks when either is over 10 m2. Curtilage keeps the sidewalk in front of a building on the street by design, so the two are reported apart.
+- **Road and sidewalk leak:** premises area on official road or alley, and on sidewalk, measured on those polygons shrunk by the alignment tolerance; a site leaks when either is over 10 m2. By default the premises stop at the sidewalk (`sidewalks: :out`); `preset: :arrival` keeps it, so the two are reported apart.
 - **Neighbour leak:** premises area on other buildings (not mostly on the site's parcel) or on parking and driveways on other parcels. The right of way is in no parcel, so a driveway apron there doesn't count. Saved as both parts too (`neighbour_building_m2`, `neighbour_paving_m2`).
 - **Structures:** official buildings, canopies, parking garages and other structures within 60 m: on the site's parcel (should be in) or off it (should be out), counted in when their interior point is inside the premises.
 - **Entrances:** where paving that reaches the parcel meets official road or alley; an access point within 15 m of one matches it (recall over official entrances, precision over access points).
@@ -117,11 +117,12 @@ bundle exec rake "benchmark:regional:table[dc]"     # the latest run of each, si
 
 Every option that might change results on this data, run alone on the same sites, then two combinations the single runs pointed to. ML footprints (none in the region's build), `candidates` (the main result doesn't change) and `unit_m` (the store zone only) aren't run. The parcel options use the official parcels, which the neighbour measure also uses, so their neighbour figures aren't independent; their road and sidewalk figures are.
 
-DC, 105 clear sites (19 vintage left out), share of sites:
+DC, 105 clear sites (19 vintage left out), share of sites. The option rows were run on the 0.10 defaults (sidewalk kept, now `preset: :arrival`) and a build without footpaths; the first row is the current default, on a build of 2026-11-26 with them:
 
 | Run | Whole building | Everything in | Nothing out | Road leak | Sidewalk leak | Neighbour leak | Entrances found / right | Seconds |
 |---|---|---|---|---|---|---|---|---|
-| default | 94% | 70% | 20% | 34% | 43% | 64% | 47% / 70% | 50 |
+| default (0.11) | 94% | 70% | 24% | 27% | 34% | 64% | 47% / 70% | 66 |
+| 0.10 default (`preset: :arrival`) | 94% | 70% | 20% | 34% | 43% | 64% | 47% / 70% | 50 |
 | `parcels:`, `parcel_mode: :grow`, `road_offset_m: 9`, `snap_m: 20` | 96% | 83% | 27% | 21% | 32% | 65% | 45% / 71% | 265 |
 | `parcels:`, `parcel_mode: :clip`, `snap_m: 20` | 85% | 59% | 41% | 18% | 19% | 48% | 47% / 70% | 2224 |
 | `parcels:`, `parcel_mode: :grow` | 96% | 83% | 21% | 35% | 41% | 66% | 47% / 70% | 297 |
@@ -145,10 +146,24 @@ What it shows, as findings, not decisions:
 - `shared_checks` changes flags only (its scores match the default's). Its `takes_in_building` flag marks the sites that leak onto neighbours: 78% of flagged sites against 51% of the rest. In DC it fires on half the sites, so it orders a review rather than singling out a few. The other flags separate leaking sites little.
 - Unclear sites move the same way, with smaller gains.
 
+Denver (central and south-east, 179 clear sites, 18 vintage left out) and six Connecticut towns (315 clear sites, 78 vintage left out), default against `preset: :arrival` (the sidewalk kept):
+
+| Run | Whole building | Everything in | Nothing out | Road leak | Sidewalk leak | Neighbour leak |
+|---|---|---|---|---|---|---|
+| Denver, default | 95% | 72% | 19% | 34% | 12% | 56% |
+| Denver, `preset: :arrival` | 95% | 74% | 17% | 37% | 21% | 56% |
+| Denver, 50 m circle | 96% | 83% | 1% | 86% | 38% | 97% |
+| Connecticut, default | 98% | 58% | 33% | 8% | 5% | 67% |
+| Connecticut, `preset: :arrival` | 98% | 59% | 33% | 9% | 5% | 67% |
+| Connecticut, 50 m circle | 97% | 83% | 2% | 20% | 11% | 98% |
+
+Connecticut's impervious layer leaves out unpaved ground, so grass verges in the right of way count as neither road nor sidewalk: 82% of what the sidewalk rule removes there is off the business's parcel, but little of it shows as leak.
+
 DC, the sample of unclear sites (351 scored, 49 vintage left out of 400), default settings and baselines. Which parcel is the site's is a guess here (the one under the pin), so the building, everything-in and neighbour figures are rougher than road and sidewalk, which don't depend on it:
 
 | Run | Whole building | Everything in | Nothing out | Road leak | Sidewalk leak | Neighbour leak |
 |---|---|---|---|---|---|---|
-| default | 73% | 61% | 12% | 58% | 71% | 65% |
+| default (0.11) | 72% | 60% | 13% | 54% | 60% | 64% |
+| 0.10 default (`preset: :arrival`) | 73% | 61% | 12% | 58% | 71% | 65% |
 | 50 m circle | 55% | 50% | 1% | 97% | 92% | 87% |
 | the parcel alone | 24% | 24% | 86% | 11% | 15% | 7% |
