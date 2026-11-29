@@ -117,33 +117,33 @@ bundle exec rake "benchmark:regional:table[dc]"     # the latest run of each, si
 
 Every option that might change results on this data, run alone on the same sites, then two combinations the single runs pointed to. ML footprints (none in the region's build), `candidates` (the main result doesn't change) and `unit_m` (the store zone only) aren't run. The parcel options use the official parcels, which the neighbour measure also uses, so their neighbour figures aren't independent; their road and sidewalk figures are.
 
-DC, 105 clear sites (19 vintage left out), share of sites. The option rows were run on the 0.10 defaults (sidewalk kept, now `preset: :arrival`) and a build without footpaths; the first row is the current default, on a build of 2026-11-26 with them:
+DC, 105 clear sites (19 vintage left out), share of sites, on the 0.11 defaults and a build of 2026-11-26 with footpaths:
 
 | Run | Whole building | Everything in | Nothing out | Road leak | Sidewalk leak | Neighbour leak | Entrances found / right | Seconds |
 |---|---|---|---|---|---|---|---|---|
-| default (0.11) | 94% | 70% | 24% | 27% | 34% | 64% | 47% / 70% | 66 |
-| 0.10 default (`preset: :arrival`) | 94% | 70% | 20% | 34% | 43% | 64% | 47% / 70% | 50 |
-| `parcels:`, `parcel_mode: :grow`, `road_offset_m: 9`, `snap_m: 20` | 96% | 83% | 27% | 21% | 32% | 65% | 45% / 71% | 265 |
-| `parcels:`, `parcel_mode: :clip`, `snap_m: 20` | 85% | 59% | 41% | 18% | 19% | 48% | 47% / 70% | 2224 |
-| `parcels:`, `parcel_mode: :grow` | 96% | 83% | 21% | 35% | 41% | 66% | 47% / 70% | 297 |
-| `parcels:`, `parcel_mode: :clip` | 86% | 60% | 41% | 20% | 20% | 48% | 47% / 70% | 108 |
-| `road_offset_m: 9` | 94% | 69% | 25% | 24% | 36% | 64% | 45% / 71% | 52 |
-| `snap_m: 20` | 94% | 70% | 21% | 31% | 43% | 64% | 47% / 70% | 53 |
-| `grow_m: 20` | 94% | 70% | 23% | 35% | 38% | 63% | 47% / 70% | 53 |
-| `parking_max_extent_m: 90` | 94% | 70% | 20% | 34% | 43% | 64% | 47% / 69% | 54 |
-| `entrances: :all` | 96% | 73% | 18% | 41% | 44% | 68% | 61% / 56% | 116 |
-| `scope: :centre` | 91% | 74% | 17% | 44% | 47% | 70% | 34% / 73% | 111 |
-| `preset: :tight` | 97% | 17% | 31% | 20% | 30% | 64% | none recorded | 33 |
+| default | 94% | 70% | 24% | 27% | 34% | 64% | 47% / 70% | 66 |
+| `preset: :arrival` (the sidewalk kept, the 0.10 default) | 94% | 70% | 20% | 34% | 43% | 64% | 47% / 70% | 60 |
+| `parcels:`, `parcel_mode: :grow`, `road_offset_m: 9`, `snap_m: 20` | 96% | 83% | 27% | 21% | 30% | 65% | 45% / 71% | 308 |
+| `parcels:`, `parcel_mode: :clip`, `snap_m: 20` | 86% | 61% | 42% | 16% | 17% | 48% | 47% / 70% | 126 |
+| `parcels:`, `parcel_mode: :grow` | 96% | 83% | 24% | 28% | 32% | 66% | 47% / 70% | 323 |
+| `parcels:`, `parcel_mode: :clip` | 87% | 62% | 42% | 17% | 17% | 48% | 47% / 70% | 119 |
+| `road_offset_m: 9` | 94% | 69% | 25% | 23% | 32% | 64% | 45% / 71% | 66 |
+| `snap_m: 20` | 94% | 70% | 25% | 25% | 34% | 64% | 47% / 70% | 65 |
+| `grow_m: 20` | 94% | 70% | 27% | 30% | 33% | 63% | 47% / 70% | 65 |
+| `parking_max_extent_m: 90` | 94% | 70% | 24% | 27% | 34% | 64% | 47% / 69% | 66 |
+| `entrances: :all` | 96% | 73% | 21% | 36% | 35% | 68% | 61% / 56% | 124 |
+| `scope: :centre` | 91% | 74% | 21% | 37% | 39% | 70% | 34% / 73% | 126 |
+| `preset: :tight` | 97% | 17% | 31% | 20% | 30% | 64% | none recorded | 41 |
 | 50 m circle | 92% | 79% | 0% | 99% | 80% | 97% | | |
 | the parcel alone | 62% | 61% | 96% | 2% | 12% | 2% | | |
 
-Seconds are wall-clock time on one laptop; the `:clip` with `snap_m` run shared the machine with other work.
+Seconds are wall-clock time on one laptop.
 
 What it shows, as findings, not decisions:
 
-- With parcels, `:grow` with a 9 m road offset and pin snapping is better than the default on every measure here: more caught (everything in 70% to 83%) and less leak (road 34% to 21%, nothing out 20% to 27%). `:clip` leaks least (nothing out 41%) but loses whole buildings (94% to 85%).
-- Without parcels, a 9 m road offset cuts road leak (34% to 24%) at little cost. Not because DC's roads are wider than the half-widths by road class: measured from OpenStreetMap centrelines to the edge of DC's road polygons, they're narrower (median half-width primary 5.7 m against curtilage's 7.5 m, secondary 5.4 against 7, tertiary 4.9 against 6, residential 4.2 against 4.5). A larger fixed offset trims harder where the usual trim is held back (near the building or pin, at corners, where the OSM line is off-centre); which of these causes the leak isn't established yet.
-- `shared_checks` changes flags only (its scores match the default's). Its `takes_in_building` flag marks the sites that leak onto neighbours: 78% of flagged sites against 51% of the rest. In DC it fires on half the sites, so it orders a review rather than singling out a few. The other flags separate leaking sites little.
+- With parcels, `:grow` with a 9 m road offset and pin snapping is better than the default on every measure here but neighbour leak: more caught (everything in 70% to 83%) and less leak (road 27% to 21%, nothing out 24% to 27%). `:clip` leaks least (nothing out 42%) but loses whole buildings (94% to 86%).
+- Without parcels, a 9 m road offset cuts road leak (27% to 23%) at little cost. Not because DC's roads are wider than the half-widths by road class: measured from OpenStreetMap centrelines to the edge of DC's road polygons, they're narrower (median half-width primary 5.7 m against curtilage's 7.5 m, secondary 5.4 against 7, tertiary 4.9 against 6, residential 4.2 against 4.5). A larger fixed offset trims harder where the usual trim is held back (near the building or pin, at corners, where the OSM line is off-centre); which of these causes the leak isn't established yet.
+- `shared_checks` changes flags only (its scores match the default's). Its `takes_in_building` flag marks the sites that leak onto neighbours: 89% of the 36 flagged sites against 51% of the rest. The other flags separate leaking sites little.
 - Unclear sites move the same way, with smaller gains.
 
 Denver (central and south-east, 179 clear sites, 18 vintage left out) and six Connecticut towns (315 clear sites, 78 vintage left out), default against `preset: :arrival` (the sidewalk kept):
