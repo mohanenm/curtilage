@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+Release check: the held-out sets (24 sites), default view with the public sidewalk counted as out, 80.2% caught, 6.6% taken in (set 2 76.9% / 7.6%, set 3 87.0% / 4.6%); core 84.9%, 3.4%. At 0.10.0, with the sidewalk counted as in: 80.2% / 6.8%, core 84.9% / 3.6%. A 50 m circle: 80% / 23%, as before.
+
 ### Added
 
 - `sidewalks:` (`:out` by default, `:keep`): the premises stop at the sidewalk instead of the kerb. A sidewalk is a footpath beside a public road, within 5 m of its kerb; the cut stays 1 m off the building's wall, and a cut that would reach more than 10 m into the premises is skipped (step `keep_sidewalk`). Regional check, clear sites, sidewalk kept against stopped at: DC (105) over 10 m2 on official road 34% to 27%, on sidewalk 43% to 34%, nothing out 20% to 24%, whole building inside 94% both; Denver (179, central and south-east) road 37% to 34%, sidewalk 21% to 12%, nothing out 17% to 19%, everything in 74% to 72%; six Connecticut towns (315) road 9% to 8%, everything in 59% to 58%. Of the ground removed, 95% (DC), 91% (Denver) and 82% (Connecticut) lies off the business's parcel; the business's own parking removed is 600 to 1,300 m2 per region, over 19 to 55 sites.
