@@ -17,6 +17,7 @@ module Curtilage
     SIDEWALK_KERB_M = 5          # a sidewalk lies within this of the road's kerb (its half width by class)
     SIDEWALK_WALL_M = 1          # the trim stays this far off the building's wall: OSM walls sit a little off
     SIDEWALK_DEPTH_M = 10        # a cut reaching further in than this isn't taking the strip by the kerb
+    SIDEWALK_PIECE_M = 40        # paths are judged in pieces about this long, however a source cuts its lines
 
     module_function
 
@@ -35,7 +36,36 @@ module Curtilage
       return [] if walks.empty? || features.public_roads.empty?
 
       index = street_index(features, SIDEWALK_GAP_M.end)
-      walks.select { |walk| beside_road?(walk, index) }
+      walks.flat_map { |walk| pieces(walk) }.select { |piece| beside_road?(piece, index) }
+    end
+
+    # The path in equal pieces of at most SIDEWALK_PIECE_M. Overture joins
+    # footpaths into long segments that turn off the street; judged whole,
+    # those failed where OSM's shorter ways passed.
+    def pieces(walk)
+      lengths = walk.xy.each_cons(2).map { |a, b| Geometry.distance(a, b) }
+      n = (lengths.sum / SIDEWALK_PIECE_M).ceil
+      return [walk] if n <= 1
+
+      cut_line(walk.xy, lengths, lengths.sum / n, n).map { |xy| Features::Line.new(**walk.to_h, xy: xy) }
+    end
+
+    # The line in count parts, each step long (lengths: its segments').
+    def cut_line(xy, lengths, step, count)
+      parts = [[xy.first]]
+      walked = 0.0
+      xy.each_cons(2).zip(lengths) do |(a, b), d|
+        at = 0.0
+        while parts.size < count && walked + d - at >= step
+          at += step - walked
+          parts.last << Geometry.lerp(a, b, at / d)
+          parts << [parts.last.last]
+          walked = 0.0
+        end
+        parts.last << b
+        walked += d - at
+      end
+      parts
     end
 
     # Most of the path's points beside a public road, and the distance
