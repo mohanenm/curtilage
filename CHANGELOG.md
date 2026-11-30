@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-29
+
 Release check: the held-out sets (24 sites), default view with the public sidewalk counted as out, 80.2% caught, 6.6% taken in (set 2 76.9% / 7.6%, set 3 87.0% / 4.6%); core 84.9%, 3.4%. At 0.10.0, with the sidewalk counted as in: 80.2% / 6.8%, core 84.9% / 3.6%. A 50 m circle: 80% / 23%, as before.
 
 ### Added
