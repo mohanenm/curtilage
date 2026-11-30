@@ -478,3 +478,11 @@ docker run --rm -v "$PWD:/work" -v curtilage-cache:/cache curtilage generate --i
 ```
 
 The container's working folder is `/work`: mount yours there and give file names relative to it. On-demand builds go to `/cache` (`CURTILAGE_CACHE_DIR`); mount a volume there to reuse them for a month. It runs as a non-root user, has no build tools (curl, unzip) in it, works offline (`-e CURTILAGE_OFFLINE=1`, with prebuilt files or a cache) and with a read-only root filesystem (`--read-only --tmpfs /tmp -v curtilage-cache:/cache`).
+
+## Speed
+
+- Generate: about 30 ms per site (median on the public benchmark's commercial sites), up to about a second for a large shopping centre.
+- Big batches: 10,000 made-up pins in one state took under 2.5 minutes from a prebuilt file on a laptop (about 70 sites a second), with Ruby under 650 MB however long the batch. `curtilage generate` works in chunks of 500, shows progress on a terminal, streams NDJSON and CSV, and `--resume` carries on an interrupted run.
+- Prebuilt files: about 2 ms a pin in batches (one DuckDB call serves 500 pins); about 85 ms for a single lookup, mostly starting DuckDB.
+- Overture (the default for scattered pins): about 5-10 s per area; pins within a few km of each other share it. A test batch of 51 sites in 17 regions across three continents took 4 minutes from a cold start; the 164 (143 pins read from Geofabrik builds, 21 from Overture) took under 6.
+- Geofabrik builds (the default once 10+ pins share a region): 1-5 minutes per US state the first time (Texas, the largest tested, about 4.5 minutes and under 650 MB of memory), then as above. Downloads use `curl` when it's installed, and `data: { parallel_builds: 2 }` builds two regions at once on machines with the memory.

@@ -123,6 +123,14 @@ What that means in practice:
 - The held-out sites (24) are scored once per release, totals only; their intervals come with the release check.
 - Label noise comes on top of all this: a difference of a few points between options is within what a second labeller would dispute.
 
+## Parcels
+
+Where you have tax parcels: on the tuning and validation sites, adding the parking and service roads inside the site's parcels (`parcel_mode: :grow`) catches more of the lot (70% → 73% on the 23 tuning sites with parcels, 47% → 63% validation), with taken in 13.5% → 12.6% and 17.1% → 18.5%. Clipping to the parcel (the default when parcels are given) takes in less (8.3%, 8.7%) but misses more of the lot (63%, 47%), because parcels stop short of the kerb and a store's lot often crosses them. A parcel on its own scores 63% / 14% on tuning and 73% / 8.1% on the 6 validation sites that have one. The parcel modes aren't measured on the held-out sites: their states have no parcel service here. Rerun with `rake benchmark:parcel_modes`.
+
+## Private test sets
+
+On private sets of real sites that can't be published (so nobody outside the project can rerun these figures): on 164 sites, also used to judge rule changes since 0.3, 159 (97%) got a polygon that passed the gem's own validation; nearly all five misses were buildings missing from OpenStreetMap. Against hand-drawn premises for those sites the median IoU was 0.48; hand-drawn polygons often hug the building more tightly than the whole lot the gem aims for. An earlier version gave similar validity on 51 sites in the US, Brazil and Hungary (47 of 51).
+
 ## Correcting a label
 
 Labels change only to record what's physically there more accurately, never to improve a score. Corrections made while looking at results drift toward them: the corrections log, backfilled from git history (127 changes since the 30-site expansion), shows that, under the core view, 108 raised the score and 10 lowered it.

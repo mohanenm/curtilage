@@ -2,7 +2,7 @@
 
 require_relative "test_helper"
 
-# The flag list lives in Curtilage::FLAGS; the docs list it too. These keep
+# The flag list lives in Curtilage::FLAGS; the reference lists it too. These keep
 # them from drifting apart.
 class DocsTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
@@ -18,7 +18,7 @@ class DocsTest < Minitest::Test
   end
 
   def test_docs_list_every_flag
-    %w[README.md docs/reference.md].each do |doc|
+    %w[docs/reference.md].each do |doc|
       text = File.read(File.join(ROOT, doc), encoding: "utf-8")
       Curtilage::FLAGS.each_key { |flag| assert_includes text, "| `#{flag}` |", "#{doc} is missing #{flag}" }
     end
