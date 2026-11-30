@@ -11,7 +11,8 @@ module CurtilageBenchmark
   # big to read whole); only places near an official parcel are kept anyway.
   REGIONAL_AREAS = { "dc" => { geofabrik: "district-of-columbia", epsg: 32_618 },
                      "denver" => { geofabrik: "colorado", epsg: 32_613, box: DENVER_BOX },
-                     "ct" => { geofabrik: "connecticut", epsg: 32_618 } }.freeze
+                     "ct" => { geofabrik: "connecticut", epsg: 32_618 },
+                     "austin" => { geofabrik: "texas", epsg: 32_614, box: AUSTIN_BOX } }.freeze
   # The types the benchmark's random picks use.
   REGIONAL_TYPES = %w[pharmacy gas_station fast_food_restaurant grocery_store bank hotel hardware_store restaurant
                       coffee_shop post_office library department_store convenience_store].freeze

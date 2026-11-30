@@ -26,6 +26,15 @@ module CurtilageBenchmark
   # and railways aren't used.
   CT_CLASSES = { "building" => "building", "driveway" => "driveway", "parking" => "parking", "road" => "road",
                  "bridge" => "road", "sidewalk" => "sidewalk", "pavement" => "paved" }.freeze
+  AUSTIN = "https://data.austintexas.gov/resource" # Socrata: paged by row id, not OBJECTID
+  AUSTIN_BOX = [-97.80, 30.20, -97.66, 30.42].freeze # central Austin to its north and south suburban corridors
+  # Austin Impervious Cover 2023, FEATURE => class; patios, decks, pools,
+  # trails and the like aren't used.
+  AUSTIN_CLASSES = { "Structure" => "building", "Paved Parking" => "parking", "Unpaved Parking" => "parking",
+                     "Paved Driveway" => "driveway", "Unpaved Driveway" => "driveway", "Pavement" => "paved",
+                     "Paved Road" => "road", "Unpaved Road" => "road", "Median > 10 Feet" => "road",
+                     "Bridge" => "road", "Paved Alley" => "alley", "Unpaved Alley" => "alley",
+                     "Sidewalk" => "sidewalk" }.freeze
   REGIONAL_LAYERS = {
     "dc" => [
       { name: "roads", url: "#{DC_GIS}/Planimetrics_2023/MapServer/10", field: "FEATURECODE",
@@ -53,6 +62,10 @@ module CurtilageBenchmark
       { name: "parcels", url: "#{CT_GIS}/Connecticut_State_Parcel_Layer_2023/FeatureServer/0", class: "parcel",
         where: "Town_Name IN (#{CT_TOWNS.map { |t| "'#{t}'" }.join(", ")})" },
     ],
+    "austin" => [
+      { name: "impervious", url: "#{AUSTIN}/scq8-2cei.geojson", field: "feature", classes: AUSTIN_CLASSES },
+      { name: "parcels", url: "#{AUSTIN}/7vsm-dvxg.geojson", class: "parcel" }, # Land Use Inventory: one per parcel
+    ].map { |l| l.merge(box: AUSTIN_BOX, socrata: true, page: 2000) },
   }.freeze
   REGIONAL_PAGE = 1000
   REGIONAL_MIN_PAGE = 50
@@ -97,12 +110,15 @@ module CurtilageBenchmark
   # past it (a server ignoring the filter) stops the fetch. After each page
   # the progress goes to the state file; given progress, the fetch carries on.
   def fetch_layer(layer, out, progress = nil, state = nil)
-    progress ||= { "last" => -1, "kept" => 0, "dropped" => 0 }
+    progress ||= { "last" => layer[:socrata] ? nil : -1, "kept" => 0, "dropped" => 0 }
     where = layer.fetch(:where, "1=1")
     page = layer.fetch(:page, REGIONAL_PAGE)
     loop do
-      after = Integer(progress["last"])
-      doc, page = regional_page(layer.merge(where: "(#{where}) AND OBJECTID > #{after}"), 0, page)
+      after = progress["last"]
+      asked = if layer[:socrata] then layer.merge(after: after)
+              else layer.merge(where: "(#{where}) AND OBJECTID > #{Integer(after)}")
+              end
+      doc, page = regional_page(asked, 0, page)
       features = Array(doc["features"])
       progress["last"] = moved_on(layer, features, after)
       write_page(layer, features, out, progress, state)
@@ -131,12 +147,29 @@ module CurtilageBenchmark
     doc["exceededTransferLimit"] || doc.dig("properties", "exceededTransferLimit") || features.size >= page
   end
 
-  # The page's highest OBJECTID, after checking it starts past last.
+  # The page's highest OBJECTID, after checking it starts past last. Socrata
+  # row ids sort by the server's collation, not Ruby's, so a page is only
+  # checked not to hold the last one again; the last row is the page's last.
   def moved_on(layer, features, last)
-    ids = features.map { |f| f.dig("properties", "OBJECTID").to_i }
-    raise "#{URI(layer[:url]).host}: page after id #{last} repeats earlier features" if ids.any? && ids.min <= last
+    if layer[:socrata]
+      ids = features.map { |f| socrata_id(f) }
+      repeated = ids.include?(last)
+    else
+      ids = features.map { |f| f.dig("properties", "OBJECTID").to_i }
+      repeated = ids.any? && ids.min <= last
+    end
+    raise "#{URI(layer[:url]).host}: page after id #{last} repeats earlier features" if repeated
+    return ids.last || last if layer[:socrata]
 
     ids.max || last
+  end
+
+  # A row id goes back into the next query, so it must look like one.
+  def socrata_id(feature)
+    id = feature.dig("properties", ":id").to_s
+    raise "not a Socrata row id: #{id[0, 40].inspect}" unless id.match?(/\Arow-[a-z0-9._~-]{1,40}\z/i)
+
+    id
   end
 
   # [answer, page size]: an answer over the size cap is asked for again
@@ -144,8 +177,14 @@ module CurtilageBenchmark
   # A server error, timeout or dropped connection (big layers hit passing
   # ones) is tried again, REGIONAL_TRIES times in all, a little later each time.
   def regional_page(layer, offset, page, tries: REGIONAL_TRIES)
-    doc = arcgis_get(URI("#{layer[:url]}/query?#{URI.encode_www_form(regional_query(layer, offset, page))}"))
-    raise "#{URI(layer[:url]).host}: #{doc.dig("error", "message")} (#{doc.dig("error", "code")})" if doc["error"]
+    uri = if layer[:socrata] then URI("#{layer[:url]}?#{URI.encode_www_form(socrata_query(layer, page))}")
+          else URI("#{layer[:url]}/query?#{URI.encode_www_form(regional_query(layer, offset, page))}")
+          end
+    doc = arcgis_get(uri)
+    if doc["error"]
+      error = doc["error"].is_a?(Hash) ? doc["error"] : doc
+      raise "#{uri.host}: #{error["message"]} (#{error["code"]})"
+    end
 
     [doc, page]
   rescue AnswerTooBig
@@ -169,6 +208,16 @@ module CurtilageBenchmark
                    spatialRel: "esriSpatialRelIntersects")
     end
     query
+  end
+
+  # The layer's box, its classes and rows past the last one, in row id order.
+  def socrata_query(layer, page)
+    west, south, east, north = layer.fetch(:box).map { |v| Float(v) }
+    where = ["within_box(the_geom, #{north}, #{west}, #{south}, #{east})"]
+    where << "#{layer[:field]} IN (#{layer[:classes].keys.map { |k| "'#{k}'" }.join(", ")})" if layer[:classes]
+    where << ":id > '#{layer[:after]}'" if layer[:after]
+    { "$select" => [":id", layer[:field], "the_geom"].compact.join(", "), "$where" => where.join(" AND "),
+      "$order" => ":id", "$limit" => page }
   end
 
   # { "class" =>, "geometry" => } for a polygon of a known class, else nil.
