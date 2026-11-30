@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Docs: the README is shortened from about 7,250 words to 2,800. The flags table and speed figures now live only in the reference, the file layout in CONTRIBUTING.md, and the parcel-mode and private-set figures in the benchmark README. The comparison table's tax-parcel validation figure is corrected to the 0.11 run (73% / 8.1%; it showed 63% / 7%).
+- Docs: the README says how far to trust `shared_lot`. In the regional check it fired on 22% of sites whose parcel holds another business, against 17% of standalone sites, since it needs the car park mapped; `store_may_be_unit` fired on 32% against 5%.
+
 ## [0.11.0] - 2026-11-29
 
 Release check: the held-out sets (24 sites), default view with the public sidewalk counted as out, 80.2% caught, 6.6% taken in (set 2 76.9% / 7.6%, set 3 87.0% / 4.6%); core 84.9%, 3.4%. At 0.10.0, with the sidewalk counted as in: 80.2% / 6.8%, core 84.9% / 3.6%. A 50 m circle: 80% / 23%, as before.

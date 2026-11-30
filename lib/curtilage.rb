@@ -53,7 +53,7 @@ require_relative "curtilage/server_request"
 # throughout, matching GeoJSON.
 module Curtilage
   # Every review flag a result can carry, and what it asks a person to check.
-  # The preview shows these on hover; README and the reference list them too.
+  # The preview shows these on hover; the reference lists them too.
   FLAGS = {
     near_houses: "The lot borders a home: check where the yard or property line is.",
     large_building: "Building over 5,000 m2: may be shared by several tenants.",

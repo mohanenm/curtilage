@@ -25,6 +25,42 @@ bundle exec rake test     # tests only
 
 Integration tests (`test/integration_test.rb`) run against a real DuckDB on a made-up region when one is installed, and are skipped otherwise. CI runs everything on Ruby 3.2, 3.3 and 3.4.
 
+## Layout
+
+| Path | What |
+|---|---|
+| `lib/curtilage.rb` | Entry points: `generate`, `generate_many`, presets |
+| `lib/curtilage/generator.rb` | Methods, the fallback chain, road and neighbour trims, flags |
+| `lib/curtilage/generator_lot.rb` | Which parking, garages, canopies and driveways are the site's |
+| `lib/curtilage/generator_store.rb` | The store zone |
+| `lib/curtilage/generator_details.rb` | Facts about the site: parking, frontage, entrances |
+| `lib/curtilage/result.rb` | What generation returns: GeoJSON, WKT, buffering |
+| `lib/curtilage/formats.rb` | Pins in from CSV, GeoJSON or NDJSON; results out as GeoJSON, NDJSON, CSV or KML |
+| `lib/curtilage/preview.rb` | The HTML review page |
+| `lib/curtilage/features.rb` | Parses nearby map features (untrusted) and projects them to metres |
+| `lib/curtilage/geometry.rb` | Plain-Ruby planar geometry |
+| `lib/curtilage/validation.rb` | Checks a polygon against its pin |
+| `lib/curtilage/audit.rb` | Checks an existing polygon against the map and the generated one |
+| `lib/curtilage/auto_data.rb` | Builds the regions pins need on demand, into a temporary or cache folder |
+| `lib/curtilage/regions.rb` | Geofabrik's region index: which region a pin is in |
+| `lib/curtilage/build.rb` | Builds a region's features Parquet file from Geofabrik shapefiles |
+| `lib/curtilage/zip_range.rb` | Downloads only the needed files from a remote zip |
+| `lib/curtilage/catalogue.rb` | Finds the built region file(s) covering a pin |
+| `lib/curtilage/lookup.rb` | Reads the features around pins from Parquet files |
+| `lib/curtilage/overture.rb` | Reads features in place from Overture Maps |
+| `lib/curtilage/footprints.rb` | Optional machine-learned footprints (Microsoft) |
+| `lib/curtilage/download.rb` | HTTPS downloads from allowed hosts, with size caps |
+| `lib/curtilage/config.rb` | Shared settings (`Curtilage.configure`, environment variables) |
+| `lib/curtilage/duckdb.rb` | Runs the DuckDB CLI |
+| `lib/curtilage/error.rb` | `Curtilage::Error`, the base of every error the gem raises |
+| `exe/curtilage` | `curtilage generate`, `preview`, `places`, `diff`, `build`, `doctor`, `serve` and `missing-buildings` |
+| `lib/curtilage/server.rb` | The HTTP API (`curtilage serve`) |
+| `Dockerfile` | The gem with DuckDB, ready to run |
+| `docs/reference.md` | Every option, setting, flag and command |
+| `sql/build_from_shapefiles.sql` | DuckDB query: shapefiles to a features Parquet file |
+| `test/` | Tests, using made-up coordinates only |
+| `benchmark/` | The public benchmark: sites, hand-drawn references, the runner ([how to run it](benchmark/README.md)) |
+
 ## Map data
 
 - `bundle exec exe/curtilage build <state or geofabrik/path> --out data/features [--ml-footprints microsoft]` builds a region's features file: it finds the newest dated Geofabrik extract, range-downloads only the layers it uses, and writes `data/features/<region>.parquet` and `.json` with memory capped at 400 MB. Set `CURTILAGE_DUCKDB` and `CURTILAGE_EXTENSIONS` if DuckDB isn't in the default places (on macOS the extension folder must be an absolute path).
