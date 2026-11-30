@@ -49,10 +49,20 @@ class SidewalksTest < Minitest::Test
     assert_equal(["keep_sidewalk"], notes.map { |n| n[:step] })
   end
 
+  # One long path (as Overture joins them): 120 m along the road, then
+  # 100 m away from it. Judged whole it's beside the road for only 55% of
+  # its length; judged in pieces, the stretch along the road is a sidewalk.
+  def test_a_long_path_turning_off_the_street_still_counts
+    turning = scene + [footway(9, [[-60, -30], [60, -30], [60, -130]])]
+
+    assert_equal [9], Curtilage::Generator.sidewalks(Curtilage::Features.new(PIN, turning)).map(&:id).uniq
+    assert_in_delta(-29, min_y(Curtilage.generate(PIN, turning, method: :grow_trim)), 0.2)
+  end
+
   def test_only_paths_along_a_road_are_sidewalks
     features = Curtilage::Features.new(PIN, raw)
 
-    assert_equal [7], Curtilage::Generator.sidewalks(features).map(&:id)
+    assert_equal [7], Curtilage::Generator.sidewalks(features).map(&:id).uniq
     assert_equal %w[footway footway], features.footways.map(&:highway)
   end
 
