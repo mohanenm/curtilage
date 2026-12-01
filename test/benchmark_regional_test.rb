@@ -173,6 +173,40 @@ class BenchmarkRegionalTest < Minitest::Test
     with_pages(Hash.new(first)) { assert_raises(RuntimeError) { B.fetch_layer(ROADS, StringIO.new) } }
   end
 
+  IMPERVIOUS = B::REGIONAL_LAYERS.fetch("austin").first.merge(page: 2)
+
+  def row(kind, id) = { "geometry" => SQUARE, "properties" => { ":id" => id, "feature" => kind } }
+
+  # Socrata pages: the box and classes in the query, each page after the last row id.
+  def test_socrata_layers_page_by_row_id
+    pages = { nil => [row("Paved Parking", "row-a"), row("Patio", "row-b")], "row-b" => [row("Sidewalk", "row-c")] }
+    asked = []
+    B.singleton_class.send(:alias_method, :real_arcgis_get, :arcgis_get)
+    B.define_singleton_method(:arcgis_get) do |uri|
+      query = URI.decode_www_form(uri.query).to_h
+      asked << query
+      { "type" => "FeatureCollection", "features" => pages.fetch(query["$where"][/:id > '([^']+)'/, 1]) }
+    end
+    out = StringIO.new
+
+    assert_equal [2, 1], B.fetch_layer(IMPERVIOUS, out)
+    assert_equal(%w[parking sidewalk], out.string.lines.map { |l| JSON.parse(l)["class"] })
+    box = /\Awithin_box\(the_geom, 30\.42, -97\.8, 30\.2, -97\.66\) AND feature IN \('Structure', /
+
+    assert_match box, asked[0]["$where"]
+    assert_equal [":id, feature, the_geom", ":id", "2"], asked[0].values_at("$select", "$order", "$limit")
+  ensure
+    B.singleton_class.send(:alias_method, :arcgis_get, :real_arcgis_get)
+  end
+
+  def test_socrata_rejects_a_repeated_page_and_odd_row_ids
+    page = [row("Sidewalk", "row-a"), row("Sidewalk", "row-b~c")]
+
+    assert_raises(RuntimeError) { B.moved_on(IMPERVIOUS, page, "row-b~c") }
+    assert_equal "row-b~c", B.moved_on(IMPERVIOUS, page, nil)
+    assert_raises(RuntimeError) { B.moved_on(IMPERVIOUS, [row("Sidewalk", "x' OR 1=1 --")], nil) }
+  end
+
   # ArcGIS Online says there's more in properties; a full page means more too.
   def test_more_pages_from_either_marker_or_a_full_page
     two = [feature(1050), feature(1070)]

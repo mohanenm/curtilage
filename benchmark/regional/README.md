@@ -13,6 +13,7 @@ Checked 2026-11-25 from each publisher's own pages. Check again before any other
 | Washington DC | DC Office of the Chief Technology Officer (DC GIS), opendata.dc.gov | Planimetrics 2023: Roads (`FEATURECODE`: road, alley, paved drive, parking lot, medians, intersections), Sidewalks, Building Footprints; Common Ownership Lots (parcels, Department of Buildings) | 2023 planimetrics (published 2026-02-20); lots regenerated weekly | CC BY 4.0 | Results with attribution ("DC GIS, CC BY 4.0"), including illustrated sites |
 | Denver, CO | DRCOG Regional Planimetric Data Project (Denver Regional Council of Governments); City and County of Denver open data (parcels) | 2024 planimetrics: Paved Parking, Polygon Driveways, Edge of Pavement Polygons (corridors and medians), Polygon Sidewalks, Building Roofprints (`Bldg_Type`, including Garage/Shed and Parking Structure); Denver parcels (`ODC_PROP_PARCELS_A`) | 2024 DRAPP imagery (updated every two years since 2014) | DRCOG: CC BY 3.0 ("credit the DRCOG Regional Data Catalog"); Denver's open data catalog: CC BY 3.0 | Results with attribution |
 | Connecticut (six towns: Hartford, Waterbury, Norwalk, Danbury, Milford, Manchester) | State of Connecticut, Office of Policy and Management, CT GIS Office (impervious data by Ecopia AI, checked by Dewberry) | 2023 Impervious Surface (`CateTitle`: building, driveway, parking, road, sidewalk, pavement, bridge, ...); State Parcel Layer 2023 | 2023 imagery (impervious published 2026-02-01); parcels from 2022-2023 data | No licence named; the impervious metadata says "Use limitations: None", "Terms and fees: None"; parcels: no terms found | Aggregate numbers only |
+| Austin, TX (central Austin to its north and south suburban corridors) | City of Austin Watershed Protection (Impervious Cover 2023); City of Austin Planning (Land Use Inventory Detailed, one polygon per parcel), data.austintexas.gov | Impervious Cover 2023 (`FEATURE`: Structure, Paved Parking, Paved Driveway, Pavement, Paved Road, Sidewalk, Paved Alley, ...); Land Use Inventory Detailed (parcel polygons) | Impervious cover "extracted from aerial imagery captured in 2023", vendor-digitised, updated every two years; each feature keeps the imagery year it was drawn from (2012 to 2023) | City of Austin Open Data Terms of Use (checked 2026-11-30): "Unless otherwise noted in metadata, datasets ... are in the public domain"; credit to the City of Austin and the source department is asked | Results with attribution ("City of Austin, Watershed Protection and Planning") |
 | Fairfax County | Fairfax County DIT GIS Division | Driveways and Parking Lots (`TYPE`: paved/unpaved parking lot, paved/unpaved private road, driveways), buildings, roads, parcels | Driveways and parking: updated 2024 from 2022-2023 orthophotos | "Copyright by Fairfax County. Except as provided herein, all rights are reserved." Reproduction granted "for internal or personal use"; redistribution and derived works not addressed | Not clear: aggregate numbers at most, after asking |
 | Arlington County | Arlington County GIS | Planimetric layers and parcels on the county's ArcGIS hub (list not readable without a browser) | Not confirmed | No open licence found. The county website's terms bar distributing or creating derivative works "without the written permission" of the county; the hub's per-dataset licence field couldn't be read | Nothing until the terms are confirmed |
 | City of Alexandria | City of Alexandria GIS Division | Buildings, parcels, roads named; parking lots not confirmed | Updated twice a year | Disclaimer only ("provided as is"); no licence found | Nothing until the terms are confirmed |
@@ -20,6 +21,7 @@ Checked 2026-11-25 from each publisher's own pages. Check again before any other
 ## Capture rules that affect scoring
 
 - **DC:** "If a driveway is less than 200 feet and leads to a parking lot, the entire paved area is captured as Parking Lot"; longer drives are Paved Drive. Small parking areas off a public alley in the middle of a block aren't captured as parking. Roads don't overlap sidewalks. No minimum feature size is stated.
+- **Austin:** one polygon layer without overlaps between classes; Structure covers every building and shed (no class for garages); roads are double-line street polygons; a feature unchanged since an earlier capture keeps that capture's year. The extent isn't stated; the box used is well inside the city.
 - **Fairfax:** driveways and parking lots outside the right of way, up to the edge of pavement, paved and unpaved.
 - **Denver (DRCOG):** parking lots of 400 sq ft or more, "the entrance into the lot is included"; driveways are paved public and private polygons, and a sidewalk meeting a driveway apron takes precedence; paved road polygons take precedence over sidewalks; roofprints of 48 sq ft or more and over 5 ft high.
 - **Connecticut:** machine-extracted from 2023 imagery with quality control, not hand-traced. Parking is a paved surface with visible parking lanes over 500 sq ft; a driveway runs from the edge of the curb to the structure (a sidewalk over it takes priority); roads include curbs; "pavement" is any other paved surface (mapped to `paved`, counted with parking and driveways).
@@ -31,6 +33,7 @@ Where OSM data was imported from the same source, agreement with it isn't indepe
 - **DC:** building footprints and addresses were imported from DC GIS (import plan reviewed 2013-2014; completion not recorded on the OSM wiki). Building metrics in DC are reported separately and treated as not independent. No parking or driveway import is recorded.
 - **Denver:** an import of DRCOG roofprints into OSM was planned from 2016 (the OSM wiki records no completion), so building agreement there may not be independent.
 - **Connecticut:** no import of the 2023 impervious data is recorded.
+- **Austin:** the OSM wiki records an import of the City of Austin's building footprints and addresses (2015-2016), so building agreement there isn't independent. No parking or impervious import is recorded.
 - **Fairfax, Arlington, Alexandria:** no import of county or city buildings, roads or parking is recorded on the OSM wiki. A statewide Virginia buildings import (VGIN footprints, public domain, planned 2023) adds only buildings not already in OSM; which localities it reached isn't recorded.
 
 ## Fetching
@@ -39,7 +42,7 @@ Where OSM data was imported from the same source, agreement with it isn't indepe
 bundle exec rake "benchmark:regional:fetch[dc]"   # into data/regional/dc/, about 620 requests
 ```
 
-Each layer is fetched whole, page by page, so no site locations are sent. Every feature is reduced to its class and geometry (owner names on parcel layers never reach the cache), outlines over 20,000 vertices or of an unknown class are dropped, and `manifest.json` records each layer's source, fetch time, features kept and dropped, and SHA256. Pages come in ID order; a page that repeats earlier features stops the fetch. A layer already in the manifest isn't fetched again.
+Each layer is fetched whole, page by page, so no site locations are sent. Every feature is reduced to its class and geometry (owner names on parcel layers never reach the cache), outlines over 20,000 vertices or of an unknown class are dropped, and `manifest.json` records each layer's source, fetch time, features kept and dropped, and SHA256. Pages come in ID order (OBJECTID on ArcGIS servers, the row id on Austin's Socrata portal, which also filters by box and class on the server); a page that repeats earlier features stops the fetch. A layer already in the manifest isn't fetched again.
 
 ## Classes
 
@@ -70,6 +73,14 @@ Every source is mapped to `building`, `canopy`, `parking_garage`, `shed`, `struc
 | Connecticut impervious 2023, bridge | `road` |
 | Connecticut impervious 2023, pavement | `paved` |
 | Connecticut State Parcel Layer 2023 | `parcel` |
+| Austin Impervious Cover 2023, `FEATURE` Structure | `building` |
+| Austin Impervious Cover 2023, Paved Parking, Unpaved Parking | `parking` |
+| Austin Impervious Cover 2023, Paved Driveway, Unpaved Driveway | `driveway` |
+| Austin Impervious Cover 2023, Pavement | `paved` |
+| Austin Impervious Cover 2023, Paved Road, Unpaved Road, Median > 10 Feet, Bridge | `road` |
+| Austin Impervious Cover 2023, Paved Alley, Unpaved Alley | `alley` |
+| Austin Impervious Cover 2023, Sidewalk | `sidewalk` |
+| Austin Land Use Inventory Detailed | `parcel` |
 
 ## Choosing sites
 
@@ -158,6 +169,18 @@ Denver (central and south-east, 179 clear sites, 18 vintage left out) and six Co
 | Connecticut, 50 m circle | 97% | 83% | 2% | 20% | 11% | 98% |
 
 Connecticut's impervious layer leaves out unpaved ground, so grass verges in the right of way count as neither road nor sidewalk: 82% of what the sidewalk rule removes there is off the business's parcel, but little of it shows as leak.
+
+Austin (central Austin and its north and south corridors, Overture 2026-11-18.0): 3,827 places, 348 clear and 3,479 unclear (2,652 share their parcel with other businesses, 742 have no single building at the pin, 366 a building spanning parcels, 343 no parking or driveway on the parcel). Clear sites: 321 scored, 27 vintage left out; unclear: 350 of a sample of 400.
+
+| Run | Whole building | Everything in | Nothing out | Road leak | Sidewalk leak | Neighbour leak |
+|---|---|---|---|---|---|---|
+| Austin, default | 96% | 60% | 18% | 16% | 4% | 75% |
+| Austin, `preset: :arrival` | 97% | 62% | 15% | 25% | 4% | 75% |
+| Austin, 50 m circle | 91% | 66% | 3% | 68% | 8% | 94% |
+| Austin, the parcel alone | 83% | 83% | 96% | 3% | 3% | 1% |
+| Austin unclear, default | 64% | 28% | 21% | 27% | 19% | 73% |
+
+Austin's parcels come from the city's Land Use Inventory, which may split a property into more polygons than its tax parcel, so its neighbour figure is likely high.
 
 DC, the sample of unclear sites (351 scored, 49 vintage left out of 400), default settings and baselines. Which parcel is the site's is a guess here (the one under the pin), so the building, everything-in and neighbour figures are rougher than road and sidewalk, which don't depend on it:
 
