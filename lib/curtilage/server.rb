@@ -107,16 +107,23 @@ module Curtilage
     def route(request)
       case [request.verb, request.path]
       in ["GET", "/health"] then [200, { status: "ok" }]
-      in ["GET", "/version"] then check_token(request) || [200, version]
-      in ["POST", "/premises"] then check_token(request) || premises(request)
+      in ["GET", "/version"] then check_caller(request) || [200, version]
+      in ["POST", "/premises"] then check_caller(request) || premises(request)
       in ["OPTIONS", _] then [204, nil]
       in [_, "/health" | "/version" | "/premises"] then raise Refused.new(405, "method not allowed")
       else raise Refused.new(404, "not found")
       end
     end
 
-    # Raises unless the request carries the token (or none is set).
-    def check_token(request)
+    # Raises unless the request carries the token (or none is set) and no
+    # web page but the allowed one sent it. Browsers send Origin with every
+    # cross-site request and every POST; without this check any page you
+    # visit could make a server on 127.0.0.1 fetch map data, by a plain form
+    # post or by DNS rebinding. Programs such as curl send no Origin.
+    def check_caller(request)
+      origin = request.headers["origin"]
+      raise Refused.new(403, "browser calls are refused unless allowed with --cors-origin") unless
+        origin.nil? || @cors == "*" || origin == @cors
       return nil unless @token
 
       given = request.headers["authorization"].to_s[/\ABearer (.+)\z/, 1].to_s

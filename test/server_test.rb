@@ -159,6 +159,18 @@ class ServerTest < Minitest::Test
     assert_equal "https://maps.example", http(:get, "/health")["Access-Control-Allow-Origin"]
   end
 
+  # A web page you visit can't use the server: browsers send Origin, so
+  # only the allowed origin gets through. Programs send none.
+  def test_requests_from_other_web_pages_are_refused
+    start(cors_origin: "https://maps.example")
+    from = ->(origin) { http(:post, "/premises", body: pins_body, headers: { "Origin" => origin }).code }
+
+    assert_equal "403", from.call("https://evil.example")
+    assert_equal "403", http(:get, "/version", headers: { "Origin" => "http://127.0.0.1:8754" }).code
+    assert_equal "200", from.call("https://maps.example")
+    assert_equal "200", http(:post, "/premises", body: pins_body).code
+  end
+
   def test_pins_stay_out_of_the_log_unless_asked
     start
     http(:post, "/premises", body: pins_body)
