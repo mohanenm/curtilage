@@ -4,6 +4,7 @@ require_relative "test_helper"
 require "json"
 require "tmpdir"
 require "stringio"
+require "timeout"
 
 class AutoDataTest < Minitest::Test
   def square(x0, y0, x1, y1)
@@ -150,6 +151,25 @@ class AutoDataTest < Minitest::Test
       with_stub(Curtilage, :from_overture, ->(*) { raise Curtilage::Overture::Error, "offline" }) do
         assert_raises(Curtilage::Overture::Error) do
           Curtilage.send(:build_and_read, [[0, 0], [1, 1]], [0], [1], nil, lookup: {}, data: {}, options: {})
+        end
+      end
+    end
+    assert_equal [:built], events
+  end
+
+  # A timeout around the call (curtilage serve's) also waits for running
+  # builds, even with nothing to read from Overture.
+  def test_a_timeout_waits_for_running_builds
+    events = []
+    slow_build = lambda do |*|
+      sleep 0.3
+      events << :built
+      []
+    end
+    with_stub(Curtilage, :from_builds, slow_build) do
+      assert_raises(Timeout::Error) do
+        Timeout.timeout(0.05) do
+          Curtilage.send(:build_and_read, [[0, 0]], [0], [], nil, lookup: {}, data: {}, options: {})
         end
       end
     end
