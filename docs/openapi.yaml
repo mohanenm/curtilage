@@ -43,6 +43,7 @@ paths:
                   duckdb: { type: [string, "null"] }
                   source: { type: string }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Error" }
   /premises:
     post:
       summary: Premises for pins.
@@ -98,6 +99,7 @@ paths:
               schema: { type: string, description: "One Feature per site per line (docs/schema/site-v1.json)." }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Error" }
         "408": { $ref: "#/components/responses/Error" }
         "411": { $ref: "#/components/responses/Error" }
         "413": { $ref: "#/components/responses/Error" }

@@ -308,22 +308,20 @@ module Curtilage
   end
 
   # Builds and Overture reads wait on different hosts: run them side by side.
-  # If the reads fail, the builds are allowed to finish before the error is
-  # raised: the caller then deletes their temporary folder, which must not
-  # happen under a running build.
+  # Whatever ends this early (failed reads, or a timeout around the call, as
+  # in curtilage serve), the builds are allowed to finish first: the caller
+  # then deletes their temporary folder, which must not happen under a
+  # running build.
   def self.build_and_read(pins, built, read, auto, lookup:, data:, options:)
     builds = Thread.new { from_builds(pins.values_at(*built), auto, lookup, options) }
     builds.report_on_exception = false # value re-raises it
-    begin
-      reads = read.empty? ? [] : from_overture(pins.values_at(*read), lookup, data, options)
-    rescue StandardError
-      wait_quietly(builds)
-      raise
-    end
+    reads = read.empty? ? [] : from_overture(pins.values_at(*read), lookup, data, options)
     merge(pins.size, [built, builds.value], [read, reads])
+  ensure
+    wait_quietly(builds) if builds
   end
 
-  # The read error is the one to report, not a build error behind it.
+  # The error that ended the call is the one to report, not a build error behind it.
   def self.wait_quietly(thread)
     thread.join
   rescue StandardError

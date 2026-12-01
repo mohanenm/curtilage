@@ -2,8 +2,17 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `curtilage serve` with `source: :auto`: a request that hit the time limit while a Geofabrik build was running deleted the build's temporary folder under it. The request now waits for the build to finish before its folder is removed; failed Overture reads already did. A test times a call out while a stub build runs.
+
+### Security
+
+- `curtilage serve` refuses requests a web page sends (any with an `Origin` header) unless they come from `--cors-origin`. Before, any page open in a browser could post pins to a server on 127.0.0.1 and make it fetch map data, though it couldn't read the reply. Programs such as curl send no `Origin` and are unaffected.
+
 ### Changed
 
+- Docs: the README's privacy table lists the Geofabrik region index that every `:auto` run downloads unless a cache folder holds a recent copy.
 - The sidewalk rule judges footpaths in pieces of about 40 m instead of whole. Overture joins footpaths into long segments that turn off the street, which failed the test as a whole where OpenStreetMap's shorter ways passed, so Overture reads leaked onto the road more. Regional check, share of clear sites with more than 10 m2 on official road, Overture reads: DC 31% to 29%, Denver 36% to 32%, Connecticut 9% both; Geofabrik builds: DC 27% both, Denver 34% to 31%, Connecticut 8% both (unclear sites: DC 54% to 52%, Connecticut 11% to 9%). Everything in: Denver 72% to 70%, Connecticut 58% to 57%. Benchmark: tuning out taken in 12.3% to 11.8%, in caught 72.9% to 72.7% (one entrance point where a driveway crosses the sidewalk), validation unchanged.
 - Docs: the README is shortened from about 7,250 words to 2,800. The flags table and speed figures now live only in the reference, the file layout in CONTRIBUTING.md, and the parcel-mode and private-set figures in the benchmark README. The comparison table's tax-parcel validation figure is corrected to the 0.11 run (73% / 8.1%; it showed 63% / 7%).
 - Docs: the README says how far to trust `shared_lot`. In the regional check it fired on 22% of sites whose parcel holds another business, against 17% of standalone sites, since it needs the car park mapped; `store_may_be_unit` fired on 32% against 5%.
