@@ -73,12 +73,13 @@ Scored on the public benchmark's labelled points: the share of points that shoul
 | curtilage | 80% / 6.6% | 47% / 17.1% | 73% / 12.3% | Free; review the flagged sites | ODbL |
 | 50 m circle round the pin | 80% / 23% | 47% / 14% | 62% / 37% | Free | Yours |
 | 75 m circle | 94% / 51% | 76% / 33% | 81% / 58% | Free | Yours |
+| Building grown 20 m, trimmed at public roads (`method: :building`) | not measured | 43% / 13.2% | 47% / 9.8% | Free | ODbL |
 | Tax parcel | not measured | 73% / 8.1% (6 sites) | 63% / 14% (23 sites) | Free in some counties, paid elsewhere; collecting each county | Varies by county |
 | Building outline only | not measured | 4% / 6% | 5% / 4% (23 sites) | Free | ODbL |
 
 Hand-drawing and paid POI polygon datasets weren't scored. Counting only what every use case agrees on (building, own parking, drive-through, forecourt and entrances in; roads, neighbours and homes out), curtilage scores 85% / 3.4% held-out, 60% / 8.9% validation and 90% / 1.3% tuning.
 
-Where it loses: on the validation sites (a pin in the road, a 28,000 m2 building, large shared buildings) a 50 m circle scores about the same and a published tax parcel does better. curtilage starts from the building at the pin, so a pin off the business costs it more than it costs a circle, and the held-out sets hold few such pins. The "out" points sit at each lot's edge, so these are shares of points, not of ground; one person made the labels; the sets are small enough that a few points' difference is noise ([95% intervals](benchmark/README.md#how-sure-the-numbers-are)).
+Where it loses: on the validation sites (a pin in the road, a 28,000 m2 building, large shared buildings) a 50 m circle scores about the same, a published tax parcel does better, and the building grown 20 m catches nearly as much (43% against 47%) while taking in less (13.2% against 17.1%). On the tuning sites the rules catch 73% against its 47%. curtilage starts from the building at the pin, so a pin off the business costs it more than it costs a circle, and the held-out sets hold few such pins. The "out" points sit at each lot's edge, so these are shares of points, not of ground; one person made the labels; the sets are small enough that a few points' difference is noise ([95% intervals](benchmark/README.md#how-sure-the-numbers-are)).
 
 A [regional check](benchmark/regional/README.md) also scores the defaults against official survey-grade polygons in Washington DC, Denver and six Connecticut towns. On the 105 DC sites whose lot can be put down to the business, 27% of premises take in more than 10 m2 of official road, against 99% of 50 m circles; on a sample of 351 others (shared lots and buildings, pins away from a building), 54%. Where you have parcels, `parcel_mode: :grow` catches more of the lot on the benchmark ([benchmark](benchmark/README.md#parcels)).
 
@@ -86,7 +87,7 @@ A [regional check](benchmark/regional/README.md) also scores the defaults agains
 
 ## How it works
 
-1. **Data.** Buildings, parking lots, roads, footpaths and railways from OpenStreetMap, picked automatically (`source: :auto`, the default): scattered pins are read in place from Overture Maps' release (about 5-10 s per area, nothing downloaded); many pins in one region, or a region already cached, get a Geofabrik build (1-5 minutes per US state, then instant). Or force one (`source: :geofabrik` or `:overture`), or use your own prebuilt files (`curtilage build`).
+1. **Data.** Buildings, parking lots, roads, footpaths and railways from OpenStreetMap, picked automatically (`source: :auto`, the default): scattered pins are read in place from Overture Maps' release (about 5-10 s per area, nothing downloaded); many pins in one region, or a region already cached, get a Geofabrik build (1-5 minutes per US state, kept in `~/.cache/curtilage` for a month, then instant). Or force one (`source: :geofabrik` or `:overture`), or use your own prebuilt files (`curtilage build`).
 2. **Generate.** Start from the building at the pin (a pin on a fuel or drive-through canopy means the shop beside it) and grow its rectangle 30 m toward its lot, then:
    - stop at the sidewalk along public roads where it's mapped, otherwise half a typical road width short of the centreline (by road class), and at railways;
    - take in the site's mapped parking (a lot shared with a few buildings is claimed whole; a shopping-centre lot is split by nearest building, flagged `shared_lot`), parking garages, canopies, and driveways to the street;
@@ -146,7 +147,7 @@ Pins never leave the machine as coordinates: they aren't put in any URL or reque
 |---|---|---|
 | Geofabrik build (`source: :geofabrik`, or `:auto` where 10+ pins share a region or it's cached) | `download.geofabrik.de` | Which region(s) you build. Not where in the region. |
 | Overture read (`source: :overture`, or `:auto` for scattered pins) | Overture's catalogue and storage (Amazon S3) | Which files and parts of files are read: roughly where each pin is, to within a few km. |
-| Every `:auto` run, unless a cache folder holds a copy under a month old | `download.geofabrik.de` | That you ran it: the region index fetched is the same for everyone, and says nothing about the pins. |
+| An `:auto` run, unless the cache folder holds a copy under a month old | `download.geofabrik.de` | That you ran it: the region index fetched is the same for everyone, and says nothing about the pins. |
 | `curtilage places` | Overture's storage, and Geofabrik for `--region` | The box or region you search. No pins are involved. |
 | Your own built files in a bucket | your bucket's host | The parts of files read: roughly where each pin is. |
 | Microsoft footprints in a build (opt-in) | Microsoft's footprint host | Which tiles cover the region you build. |

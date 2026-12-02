@@ -5,8 +5,9 @@
 #
 #   CURTILAGE_DUCKDB      path to the DuckDB CLI (default: "duckdb" on PATH)
 #   CURTILAGE_EXTENSIONS  DuckDB extension folder (default: DuckDB's own)
-#   CURTILAGE_CACHE_DIR   where on-demand builds are kept (default: a
-#                         temporary folder, deleted after each run)
+#   CURTILAGE_CACHE_DIR   where on-demand builds are kept (default:
+#                         $XDG_CACHE_HOME/curtilage or ~/.cache/curtilage;
+#                         empty for temporary folders deleted after each run)
 #   CURTILAGE_SOURCE      auto (default), geofabrik or overture
 #   CURTILAGE_DUCKDB_TIMEOUT  seconds a lookup or Overture query may take
 #                         before DuckDB is stopped (default 600)
@@ -25,7 +26,7 @@ module Curtilage
     @config ||= Config.new(
       duckdb: ENV.fetch("CURTILAGE_DUCKDB", "duckdb"),
       extension_directory: ENV.fetch("CURTILAGE_EXTENSIONS", nil),
-      cache_dir: ENV.fetch("CURTILAGE_CACHE_DIR", nil),
+      cache_dir: ENV.fetch("CURTILAGE_CACHE_DIR") { default_cache_dir }.then { _1.to_s.empty? ? nil : _1 },
       source: ENV.fetch("CURTILAGE_SOURCE", "auto").to_sym,
       duckdb_timeout: seconds(ENV.fetch("CURTILAGE_DUCKDB_TIMEOUT", "600")),
       offline: %w[1 true yes].include?(ENV.fetch("CURTILAGE_OFFLINE", "").downcase)
@@ -33,6 +34,19 @@ module Curtilage
   end
 
   def self.offline? = config.offline == true
+
+  # A state's build takes minutes and a few hundred MB: keep it for the next
+  # run. Nil (temporary folders) where nothing can be written, such as a
+  # read-only home in a container, or where there's no home at all.
+  def self.default_cache_dir
+    base = ENV.fetch("XDG_CACHE_HOME", "")
+    dir = File.join(base.empty? ? File.join(Dir.home, ".cache") : base, "curtilage")
+    existing = dir
+    existing = File.dirname(existing) until File.exist?(existing)
+    File.writable?(existing) ? dir : nil
+  rescue ArgumentError # no home folder
+    nil
+  end
 
   # Raises if offline mode forbids what's about to happen.
   def self.online!(what)

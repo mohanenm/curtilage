@@ -20,7 +20,7 @@ bundle exec rake "benchmark:review_sample[ID]"              # the four-outcome r
 bundle exec rake benchmark:parcels                          # fetch each site's tax parcel and those around it (data/benchmark/parcels)
 bundle exec rake benchmark:parcel_modes                     # the rules alone and with parcels (clip, grow), side by side
 bundle exec rake benchmark:flags                            # do flags and confidence mark the poor results? (error by flag, Spearman)
-bundle exec rake benchmark:circles                          # 50 m and 75 m circles round the pin, scored the same way (baseline)
+bundle exec rake benchmark:circles                          # baselines scored the same way: 50 m and 75 m circles round the pin, the building grown 20 m
 bundle exec rake "benchmark:spot_check_sample[3]"           # a seeded sample of a held-out set's points, without their kinds
 bundle exec rake "benchmark:spot_check_score[ANSWERS.json]" # a second labeller's agreement with the sealed labels
 bundle exec rake benchmark:diagnose                         # why points are wrong: causes ranked per view, scores by pin quality

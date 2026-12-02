@@ -439,12 +439,6 @@ module Curtilage
 
     # Why no building was found, as a hint: usually it's missing from OSM,
     # which machine-learned footprints often fill.
-    def missing_hint(opts)
-      return "" unless opts[:buildings] == :osm
-
-      " (it may be missing from OpenStreetMap: try buildings: :osm_or_ml)"
-    end
-
     # A tiny structure (a canopy or kiosk roof) right by the pin loses to a
     # real building in reach: the canopy then counts as part of the lot.
     def nearest_building(features, opts, log)
@@ -456,7 +450,7 @@ module Curtilage
                  distance_m: distance.round(1))
         target
       else
-        log.note("no building within #{opts[:building_max_distance_m]} m of the pin#{missing_hint(opts)}",
+        log.note("no building within #{opts[:building_max_distance_m]} m of the pin#{missing_hint(features, opts)}",
                  step: "find_building", rule: "building_max_distance_m", distance_m: opts[:building_max_distance_m])
         nil
       end
