@@ -21,6 +21,38 @@ class ConfigTest < Minitest::Test
     assert_equal :overture, Curtilage.config.source
   end
 
+  # Builds are kept in the user's cache folder unless told otherwise; an
+  # empty CURTILAGE_CACHE_DIR, or nowhere writable, means temporary folders.
+  def test_default_cache_folder
+    Dir.mktmpdir do |home|
+      with_env("CURTILAGE_CACHE_DIR" => nil, "XDG_CACHE_HOME" => nil, "HOME" => home) do
+        assert_equal File.join(home, ".cache", "curtilage"), Curtilage.config.cache_dir
+        Curtilage.reset_config!
+        ENV["XDG_CACHE_HOME"] = File.join(home, "xdg")
+
+        assert_equal File.join(home, "xdg", "curtilage"), Curtilage.config.cache_dir
+        Curtilage.reset_config!
+        File.chmod(0o500, home)
+
+        assert_nil Curtilage.config.cache_dir unless Process.uid.zero? # root can write anyway
+        File.chmod(0o700, home)
+        Curtilage.reset_config!
+        ENV["CURTILAGE_CACHE_DIR"] = ""
+
+        assert_nil Curtilage.config.cache_dir
+      end
+    end
+  end
+
+  def with_env(values)
+    saved = values.keys.to_h { [_1, ENV.fetch(_1, nil)] }
+    values.each { |k, v| ENV[k] = v }
+    Curtilage.reset_config!
+    yield
+  ensure
+    saved.each { |k, v| ENV[k] = v }
+  end
+
   # premises picks its data source from the configuration; with no data at
   # all for a pin, the result says so instead of raising.
   def test_premises_without_data_is_flagged

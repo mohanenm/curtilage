@@ -204,7 +204,9 @@ def data_flags(o, opts)
        "auto (default: Overture for scattered pins, Geofabrik builds for many), geofabrik or overture") do |v|
     opts[:source] = v.to_sym
   end
-  o.on("--cache-dir DIR", "Keep on-demand builds here and reuse them for a month") { |v| opts[:cache_dir] = v }
+  o.on("--cache-dir DIR", "Keep on-demand builds here for a month (default ~/.cache/curtilage)") do |v|
+    opts[:cache_dir] = v
+  end
   o.on("--catalogue DIR", "Use regions built ahead of time (curtilage build)") { |v| opts[:catalogue] = v }
   o.on("--parquet FILE", "Use one built region file") { |v| opts[:parquet] = v }
   o.on("--parcels FILE", "Clip premises to your property lines (GeoJSON, or GeoParquet path or URL)") do |v|
@@ -350,10 +352,10 @@ def report(totals, opts)
 end
 
 # A Geofabrik region a run builds is reused by every chunk: without
-# --cache-dir, a temporary cache lasts the run.
+# a cache folder (--cache-dir, or the default), a temporary cache lasts the run.
 def with_run_cache(opts, count)
   shared = count > Curtilage::Batch::CHUNK && opts[:source] != :overture &&
-           !(opts[:cache_dir] || opts[:catalogue] || opts[:parquet])
+           !(opts[:cache_dir] || Curtilage.config.cache_dir || opts[:catalogue] || opts[:parquet])
   dir = Dir.mktmpdir("curtilage-run") if shared
   yield dir || opts[:cache_dir]
 ensure

@@ -4,6 +4,8 @@ $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 # The tests stub the network; the ones about offline mode set it themselves.
 # Left set from the shell, it refused the stubs (CURTILAGE_OFFLINE=1 rake).
 ENV.delete("CURTILAGE_OFFLINE")
+# Nor should they write to your real cache folder; the ones about it set their own.
+ENV["CURTILAGE_CACHE_DIR"] = ""
 require "curtilage"
 require "minitest/autorun"
 

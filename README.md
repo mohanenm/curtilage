@@ -87,7 +87,7 @@ A [regional check](benchmark/regional/README.md) also scores the defaults agains
 
 ## How it works
 
-1. **Data.** Buildings, parking lots, roads, footpaths and railways from OpenStreetMap, picked automatically (`source: :auto`, the default): scattered pins are read in place from Overture Maps' release (about 5-10 s per area, nothing downloaded); many pins in one region, or a region already cached, get a Geofabrik build (1-5 minutes per US state, then instant). Or force one (`source: :geofabrik` or `:overture`), or use your own prebuilt files (`curtilage build`).
+1. **Data.** Buildings, parking lots, roads, footpaths and railways from OpenStreetMap, picked automatically (`source: :auto`, the default): scattered pins are read in place from Overture Maps' release (about 5-10 s per area, nothing downloaded); many pins in one region, or a region already cached, get a Geofabrik build (1-5 minutes per US state, kept in `~/.cache/curtilage` for a month, then instant). Or force one (`source: :geofabrik` or `:overture`), or use your own prebuilt files (`curtilage build`).
 2. **Generate.** Start from the building at the pin (a pin on a fuel or drive-through canopy means the shop beside it) and grow its rectangle 30 m toward its lot, then:
    - stop at the sidewalk along public roads where it's mapped, otherwise half a typical road width short of the centreline (by road class), and at railways;
    - take in the site's mapped parking (a lot shared with a few buildings is claimed whole; a shopping-centre lot is split by nearest building, flagged `shared_lot`), parking garages, canopies, and driveways to the street;
@@ -147,7 +147,7 @@ Pins never leave the machine as coordinates: they aren't put in any URL or reque
 |---|---|---|
 | Geofabrik build (`source: :geofabrik`, or `:auto` where 10+ pins share a region or it's cached) | `download.geofabrik.de` | Which region(s) you build. Not where in the region. |
 | Overture read (`source: :overture`, or `:auto` for scattered pins) | Overture's catalogue and storage (Amazon S3) | Which files and parts of files are read: roughly where each pin is, to within a few km. |
-| Every `:auto` run, unless a cache folder holds a copy under a month old | `download.geofabrik.de` | That you ran it: the region index fetched is the same for everyone, and says nothing about the pins. |
+| An `:auto` run, unless the cache folder holds a copy under a month old | `download.geofabrik.de` | That you ran it: the region index fetched is the same for everyone, and says nothing about the pins. |
 | `curtilage places` | Overture's storage, and Geofabrik for `--region` | The box or region you search. No pins are involved. |
 | Your own built files in a bucket | your bucket's host | The parts of files read: roughly where each pin is. |
 | Microsoft footprints in a build (opt-in) | Microsoft's footprint host | Which tiles cover the region you build. |
