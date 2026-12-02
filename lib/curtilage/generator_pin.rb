@@ -11,6 +11,7 @@ module Curtilage
     SNAP_INSET_M = 1
 
     PIN_MARGIN_M = 3 # a pin moved this far could pick another building, or none
+    SNAP_HINT_M = 100 # farther than this, snapping is a guess
 
     module_function
 
@@ -73,6 +74,20 @@ module Curtilage
                          .select { |d, _| d <= reach }
       real = in_reach.reject { |_, b| b.area < opts[:small_building_m2] }
       (real.empty? ? in_reach : real).min_by(&:first)
+    end
+
+    # Most pins with no building in reach are addresses geocoded onto the
+    # street (a national sample: 69 of 97 had one 30-60 m away), so say how
+    # far the nearest is and how to reach it.
+    def missing_hint(features, opts)
+      distance, = nearest_in_reach(features, opts, SNAP_HINT_M)
+      if distance
+        reach = (distance / 10).ceil * 10
+        return " (the nearest is #{distance.round} m away: if the pin is on the street, try snap_m: #{reach})"
+      end
+      return "" unless opts[:buildings] == :osm
+
+      " (it may be missing from OpenStreetMap: try buildings: :osm_or_ml)"
     end
 
     # The building's edge point nearest the pin, carried SNAP_INSET_M on

@@ -481,6 +481,16 @@ class GeneratorTest < Minitest::Test
     assert_match(/no building within/, result.explanation.last)
   end
 
+  # A building 30-60 m off (a pin geocoded onto the street): the problem
+  # says how far and which option reaches it, and that option does.
+  def test_no_building_in_reach_names_the_nearest
+    features = [polygon("building", 1, 42, -10, 70, 10)]
+    result = Curtilage.generate(PIN, features)
+
+    assert_match(/the nearest is 42 m away: if the pin is on the street, try snap_m: 50/, result.problem)
+    assert_predicate Curtilage.generate(PIN, features, snap_m: 50), :ok?
+  end
+
   def ml(id, x0, y0, x1, y1)
     polygon("ml_building", id, x0, y0, x1, y1)
   end
