@@ -161,10 +161,14 @@ namespace :benchmark do
 end
 
 namespace :benchmark do
-  desc "Circle baselines (50 m, 75 m) per role and held-out set, default and core views, totals only"
+  desc "Baselines (50 m and 75 m circles, the building grown 20 m) per role and held-out set, " \
+       "default and core views, totals only"
   task :circles do
     views = benchmark.views(*benchmark.paths[:views]).slice("default", "core")
-    puts benchmark.circle_report(benchmark.scored_sites, views)
+    sites = benchmark.scored_sites # held-out ones only with the release check
+    config = benchmark.config
+    data = benchmark.features(sites, config.fetch("overture_release"))
+    puts benchmark.circle_report(sites, views, data, config.fetch("options", {}))
   end
 end
 
