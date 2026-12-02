@@ -21,6 +21,7 @@ bundle exec rake benchmark:parcels                          # fetch each site's 
 bundle exec rake benchmark:parcel_modes                     # the rules alone and with parcels (clip, grow), side by side
 bundle exec rake benchmark:flags                            # do flags and confidence mark the poor results? (error by flag, Spearman)
 bundle exec rake benchmark:circles                          # baselines scored the same way: 50 m and 75 m circles round the pin, the building grown 20 m
+bundle exec rake benchmark:wobble                           # pins moved 5, 10 and 20 m in eight directions, scored the same way
 bundle exec rake "benchmark:spot_check_sample[3]"           # a seeded sample of a held-out set's points, without their kinds
 bundle exec rake "benchmark:spot_check_score[ANSWERS.json]" # a second labeller's agreement with the sealed labels
 bundle exec rake benchmark:diagnose                         # why points are wrong: causes ranked per view, scores by pin quality
@@ -122,6 +123,19 @@ What that means in practice:
 - On the 7 validation sites, only very large differences show: partition's gain in the default view is the one comparison here whose interval clears zero, and it rests on 7 sites.
 - The held-out sites (24) are scored once per release, totals only; their intervals come with the release check.
 - Label noise comes on top of all this: a difference of a few points between options is within what a second labeller would dispute.
+
+## Pin wobble
+
+Geocoded pins are often 5-20 m off, and a moved pin can pick another building. `benchmark:wobble` moves each site's pin 5, 10 and 20 m toward the eight compass points, generates again from the same cached map data, and scores every run on the labels; "same building" is the share of runs that kept the unmoved pin's building. Default view, main after 0.11.0:
+
+| Moved | Tuning, 25 sites | Same building | Validation, 7 sites | Same building |
+|---|---|---|---|---|
+| 0 m | 73% / 11.8% | 100% | 47% / 17.1% | 100% |
+| 5 m | 72% / 12.4% | 95% | 46% / 16.7% | 93% |
+| 10 m | 71% / 13.3% | 93% | 46% / 16.6% | 89% |
+| 20 m | 64% / 14.3% | 80% | 46% / 16.7% | 86% |
+
+Up to 10 m costs little; at 20 m one run in five lands on another building and the tuning sites lose 9 points of "in" caught. With `snap_m: 30` the same buildings are chosen, but less is taken in: at 20 m, 64% / 12.1% on the tuning sites and 45% / 15.4% on the validation sites; unmoved, 73% / 11.8% and 47% / 15.5%.
 
 ## Parcels
 
