@@ -150,6 +150,15 @@ class BenchmarkTest < Minitest::Test
     assert_raises(ArgumentError) { B.spot_check_sample(9) }
   end
 
+  def test_wobbled_pins_are_eight_points_at_the_distance
+    g = Curtilage::Geometry
+    pins = B.wobbled_pins(PIN, 10)
+
+    assert_equal 8, pins.uniq.size
+    assert(pins.all? { |p| (g.distance(g.project([p], PIN).first, [0, 0]) - 10).abs < 0.1 })
+    assert_equal [PIN], B.wobbled_pins(PIN, 0)
+  end
+
   def test_circle_ring_is_closed_and_the_right_size
     ring = B.circle_ring(PIN, 50)
     g = Curtilage::Geometry

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Benchmark: `benchmark:wobble` moves each scored site's pin 5, 10 and 20 m toward eight compass points and scores the runs on the labels, with the share that kept the unmoved pin's building. Default view, tuning: 73% / 11.8% unmoved, 71% / 13.3% at 10 m (same building 93%), 64% / 14.3% at 20 m (80%); validation 47% / 17.1% to 46% / 16.7% at 20 m (86%).
+
 ### Fixed
 
 - `curtilage serve` with `source: :auto`: a request that hit the time limit while a Geofabrik build was running deleted the build's temporary folder under it. The request now waits for the build to finish before its folder is removed; failed Overture reads already did. A test times a call out while a stub build runs.

@@ -173,6 +173,18 @@ namespace :benchmark do
 end
 
 namespace :benchmark do
+  desc "Pin wobble: pins moved 5, 10 and 20 m in eight directions, default view, per role and held-out set, " \
+       "totals only"
+  task :wobble do
+    sites = benchmark.scored_sites # held-out ones only with the release check
+    config = benchmark.config
+    data = benchmark.features(sites, config.fetch("overture_release"))
+    view = benchmark.views(*benchmark.paths[:views]).fetch("default")
+    puts benchmark.wobble_report(sites, view, data, config.fetch("options", {}))
+  end
+end
+
+namespace :benchmark do
   desc "Spot-check sample of a sealed held-out set, without kinds, with USGS imagery: " \
        "rake \"benchmark:spot_check_sample[3]\""
   task :spot_check_sample, %i[set] do |_, args|
