@@ -15,7 +15,7 @@ Give it a location; it gives back the site's **premises** (the building plus its
 <img src="https://raw.githubusercontent.com/mohanenm/curtilage/main/docs/images/compare-curtilage.jpg" width="49%" alt="curtilage's outline of the same gas station: its building, canopy and forecourt, short of the road and the houses">
 </p>
 
-*A Massachusetts gas station from the benchmark, the tuning site closest to the median score. Of the points labelled on its lot, the circle takes in all 19, and 19 of the 23 that aren't the site's; curtilage takes in 15 and none. USGS aerial imagery (public domain); outline from OpenStreetMap data, © OpenStreetMap contributors (ODbL). More sites, failures included, in the [gallery](https://mohanenm.github.io/curtilage/gallery/); every business in one county on the [map](https://mohanenm.github.io/curtilage/map/).*
+*A Massachusetts gas station from the benchmark, the tuning site closest to the median score. Of the points labelled on its lot, the circle takes in all 19, and 19 of the 23 that aren't the site's; curtilage takes in 15 and none. USGS aerial imagery (public domain); outline from OpenStreetMap data, © OpenStreetMap contributors (ODbL). More sites, failures included, in the [gallery](https://mohanenm.github.io/curtilage/gallery/); every business in one county on the [map](https://mohanenm.github.io/curtilage/map/), and in parts of [Denver](https://mohanenm.github.io/curtilage/map/denver/) and [Austin](https://mohanenm.github.io/curtilage/map/austin/).*
 
 ## Try it
 
