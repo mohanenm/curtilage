@@ -27,6 +27,28 @@ class CliTest < Minitest::Test
     end
   end
 
+  # --simplify validates again with the run's limits (here a profile's
+  # larger area cap for one 320 m square building), not the defaults.
+  def test_simplify_keeps_the_profiles_validation_limits
+    extend SyntheticScene
+
+    row = polygon("building", 1, -160, -160, 160, 160).merge("pin_index" => 0)
+    row["geometry"] = JSON.generate(row["geometry"])
+    Dir.mktmpdir do |dir|
+      fake = File.join(dir, "duckdb")
+      File.write(fake, "#!/bin/sh\ncat > /dev/null\necho '#{JSON.generate([row])}'\n")
+      File.chmod(0o755, fake)
+      File.write(File.join(dir, "region.parquet"), "")
+      limits = { "validation" => { "max_area_error_m2" => 400_000 } }
+      File.write(File.join(dir, "big.json"), JSON.generate("big" => limits))
+      out, err, = cli("generate", "--parquet", File.join(dir, "region.parquet"), "--duckdb", fake, "--pin", "-80,35",
+                      "--profiles", File.join(dir, "big.json"), "--preset", "big", "--simplify", "8")
+      premises = JSON.parse(out)["features"].find { |f| f["properties"]["role"] == "premises" }
+
+      assert premises["properties"]["ok"], err + premises["properties"]["errors"].inspect
+    end
+  end
+
   def test_bad_input_and_usage_exit_two
     [%w[generate], %w[generate --pin 95,-80,1], %w[generate --nope], %w[frobnicate], %w[build],
      %w[generate --in missing.csv], %w[generate --format pdf --pin -80,35],
