@@ -96,12 +96,19 @@ module Curtilage
       ring = building.xy + [building.xy.first]
       edge = ring.each_cons(2).map { |a, b| Geometry.closest_point_on_segment(ORIGIN, a, b) }
                  .min_by { |p| Geometry.distance(p, ORIGIN) }
-      length = Geometry.distance(edge, ORIGIN)
-      inset = edge.map { |v| v + (v / length * SNAP_INSET_M) }
+      centre = Geometry.centroid(building.xy)
+      inset = inset_from(edge, centre)
       return inset if Geometry.contains?(building.xy, inset)
 
-      centre = Geometry.centroid(building.xy)
       Geometry.contains?(building.xy, centre) ? centre : edge
+    end
+
+    # The edge point carried SNAP_INSET_M on, away from the pin; a pin on the
+    # wall itself has no direction to carry on in, so head for the centre.
+    def inset_from(edge, centre)
+      away = Geometry.distance(edge, ORIGIN) > 1e-6 ? edge : [centre[0] - edge[0], centre[1] - edge[1]]
+      length = Math.hypot(*away)
+      length.positive? ? edge.zip(away).map { |v, a| v + (a / length * SNAP_INSET_M) } : edge
     end
   end
 end

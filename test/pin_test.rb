@@ -52,6 +52,25 @@ class PinTest < Minitest::Test
     refute r.confidence_factors.find { |f| f[:name] == :building_under_pin }[:met]
   end
 
+  # A pin on the wall itself (the east wall is at x = 10) goes 1 m in, not
+  # to the building's centre.
+  def test_snapping_a_pin_on_the_wall_moves_it_one_metre_in
+    [[10, 0], [10, -7.5]].each do |x, y|
+      r = at(x, y, snap_m: 30)
+
+      assert_includes r.flags, :pin_moved
+      assert_in_delta 1, G.distance(offset(r.pin), [x, y]), 0.01
+    end
+  end
+
+  # Candidates of a snapped result say they moved from the pin given.
+  def test_candidates_of_a_snapped_pin_name_the_pin_given
+    r = at(30, -12, snap_m: 30, candidates: 3)
+
+    refute_empty r.candidates
+    assert(r.candidates.all? { |c| c.pin_quality[:moved_from] == lnglat(30, -12) })
+  end
+
   def test_a_pin_on_the_road_no_longer_pulls_the_premises_into_it
     south = ->(r) { G.open_ring(G.project(r.ring, PIN)).map(&:last).min }
 
