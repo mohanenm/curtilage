@@ -9,6 +9,8 @@
 ### Fixed
 
 - `lookup: { setup_sql: }` now runs for Overture reads too, after `httpfs` loads, as the reference says (for example `SET http_proxy` behind a proxy). It was dropped there, so Overture reads couldn't go through a proxy. Anything it prints is discarded, so a `CREATE SECRET` can't corrupt the output. Tests check it arrives and comes after `httpfs`.
+- `snap_m:`: a pin exactly on a building's wall or corner was moved to the building's centre (10 m off in a test) instead of 1 m inside, because there was no direction from the pin to the wall. It now heads 1 m toward the centre. A test covers a wall and a corner.
+- With `snap_m:` and `candidates:`, candidates gave the snapped pin as `moved_from` instead of the pin given. A test checks they name the pin given.
 - `lookup:` options `memory_limit:`, `timeout:` and `max_output:` now reach Overture reads (`source: :overture`, and `:auto` for scattered pins), as the reference says. They were dropped there, so those reads always ran with the 1 GB memory cap, the configured timeout and the 200 MB output cap. Lookups from built files and Geofabrik builds were not affected. A test checks the options arrive.
 - `curtilage serve` with `source: :auto`: a request that hit the time limit while a Geofabrik build was running deleted the build's temporary folder under it. The request now waits for the build to finish before its folder is removed; failed Overture reads already did. A test times a call out while a stub build runs.
 
@@ -18,6 +20,7 @@
 
 ### Changed
 
+- Docs: the README's limitations table covers pins geocoded onto the street and `snap_m: 30`, with its regional-check numbers and what it does to `result.pin`.
 - When no building is within reach of the pin, `problem` says how far the nearest one is (up to 100 m) and which `snap_m` reaches it, e.g. "the nearest is 42 m away: if the pin is on the street, try snap_m: 50". In a national sample of 1,840 places, 97 failed this way; 69 had a building 30-60 m away and 57 pins lay within 15 m of a public road. Raising the default reach to 60 m was tried and not kept: on the benchmark it changed 2 of 42 sites, gained nothing and took in 7 more outside points at one.
 - On-demand builds are kept in `~/.cache/curtilage` (or `$XDG_CACHE_HOME/curtilage`) by default and reused for a month, instead of a temporary folder deleted after each run. A state took 1-5 minutes to build on every run; now only the first, at 30 MB (DC) to 1.2 GB (Texas) of disk per state. A cached region is also built from for later scattered pins, so the same pin gives the same result alone or in a batch once its region is cached, and the Geofabrik region index is no longer downloaded each run. `CURTILAGE_CACHE_DIR=""` (or `c.cache_dir = nil`) gives the old behaviour; a home folder nothing can be written to falls back to it.
 - Benchmark: `benchmark:circles` also scores the building grown 20 m and trimmed at public roads (`method: :building`), the simplest outline the rules should beat. Default view, in caught / out taken in: tuning 47% / 9.8% (curtilage 73% / 12.3%), validation 43% / 13.2% (curtilage 47% / 17.1%); core view tuning 58% / 0.6%, validation 54% / 7.2%. In the README's comparison table.
