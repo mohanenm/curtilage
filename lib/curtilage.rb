@@ -357,7 +357,8 @@ module Curtilage
     online!("reading Overture Maps (use a catalogue or cached builds)")
     options = overture_options(options)
     release = Overture.release(data)
-    lists = Overture.features_many(pins, **lookup.slice(:duckdb, :extension_directory, :radius_deg), release: release)
+    # setup_sql is for your own buckets; Overture's is public.
+    lists = Overture.features_many(pins, **lookup.except(:setup_sql), release: release)
     pins.zip(lists).map do |pin, features|
       generate_safely(pin, features, options).tap do |r|
         r.provenance[:data] = { source: "overture", release: release }
