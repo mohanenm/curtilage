@@ -44,7 +44,8 @@ module Curtilage
       moved = features.moved_to(Generator.inside_point(building))
       Curtilage.generate(moved.pin, moved, **options).tap do |c|
         c.flags << :pin_moved unless c.flags.include?(:pin_moved)
-        c.pin_quality = (result.pin_quality || {}).merge(moved_from: result.pin)
+        given = result.pin_quality&.dig(:moved_from) || result.pin # result.pin is the snapped pin when snap_m moved it
+        c.pin_quality = (result.pin_quality || {}).merge(moved_from: given)
         c.prepend_step("candidate: building #{building.id}, #{distance.round} m from the pin, instead",
                        step: "candidate", features: [building.id], distance_m: distance.round(1))
       end
