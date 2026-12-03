@@ -103,7 +103,8 @@ It's rule-based: no machine learning in the method. Coordinates are `[lng, lat]`
 pins = [[-80.0, 35.0], [-80.1, 35.2]]
 results = Curtilage.generate_many(pins)                       # data picked automatically
 results = Curtilage.generate_many(pins, source: :geofabrik)   # always build regions: most private, slower
-results = Curtilage.generate_many(pins, preset: :arrival)     # up to the kerb, sidewalk included
+results = Curtilage.generate_many(pins, preset: :arrival, scope: :centre, entrances: :all, snap_m: 30)
+                                     # arrival: up to the kerb, whole centres and their entrances (docs/recipes/arrival.md)
 ```
 
 - Styles: `preset: :whole_lot` (default), `:arrival`, `:tight` (building plus a small margin) or `:centre` (the whole shopping centre). Every rule's distance is an option ([reference](docs/reference.md#generation-options)).
