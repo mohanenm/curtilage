@@ -54,6 +54,21 @@ class ResultTest < Minitest::Test
     assert_nil Curtilage.generate(PIN, scene).problem
   end
 
+  # Programs match results to their sites by the pin given and branch on a
+  # code, not on the wording of problem.
+  def test_pin_given_and_problem_code_in_the_output
+    none = Curtilage.generate(PIN, [road(4, "secondary", [[-200, -40], [200, -40]])])
+    snapped = Curtilage.generate(lnglat(0, -20), scene, snap_m: 30)
+    props = ->(r) { r.to_geojson[:properties] }
+
+    assert_equal "no_premises", none.problem_code
+    assert_equal({ pin: PIN, problem_code: "no_premises" }, props.call(none).slice(:pin, :problem_code))
+    assert_equal none.problem, props.call(none)[:problem]
+    assert_nil Curtilage.generate(PIN, scene).problem_code
+    refute_equal lnglat(0, -20), snapped.pin
+    assert_equal lnglat(0, -20), props.call(snapped)[:pin]
+  end
+
   def test_old_constant_still_works
     assert_same Curtilage::Result, Curtilage::Generator::Result
   end

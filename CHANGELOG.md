@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Result#problem_code` (`"error"`, `"no_data"`, `"no_premises"`, `"invalid"`, or `nil` when ok) and `Result#pin_given` (the pin as given; with `snap_m:`, `pin` is the moved one). GeoJSON and NDJSON premises gain `pin` (the pin as given), `problem` and `problem_code`, so an app can match results to its sites and branch on a code. Existing fields are unchanged; the output schema lists the new ones. A test checks them on an unusable result and a snapped one.
 - Benchmark: `benchmark:wobble` moves each scored site's pin 5, 10 and 20 m toward eight compass points and scores the runs on the labels, with the share that kept the unmoved pin's building. Default view, tuning: 73% / 11.8% unmoved, 71% / 13.3% at 10 m (same building 93%), 64% / 14.3% at 20 m (80%); validation 47% / 17.1% to 46% / 16.7% at 20 m (86%).
 
 ### Fixed

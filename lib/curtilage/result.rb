@@ -32,6 +32,19 @@ module Curtilage
       "not valid: #{validation.errors.join(", ")}"
     end
 
+    # Why the result isn't usable, as a code for programs (problem says it in
+    # words): error, no_data, no_premises or invalid; nil when ok?.
+    def problem_code
+      return nil if ok?
+      return "error" if flags.include?(:error)
+      return "no_data" if flags.include?(:no_data)
+
+      ring.nil? ? "no_premises" : "invalid"
+    end
+
+    # The pin as given: with snap_m:, pin is where it was moved to.
+    def pin_given = pin_quality&.dig(:moved_from) || pin
+
     # A GeoJSON Feature (as a Hash) with everything about the result in its
     # properties. Show the attribution wherever the polygon is shown.
     # include_store: a FeatureCollection of the premises and the store zone
@@ -125,7 +138,8 @@ module Curtilage
     end
 
     def premises_properties(attribution)
-      { role: "premises", ok: ok?, pin_quality: pin_quality, confidence: confidence,
+      { role: "premises", ok: ok?, pin: pin_given, problem: problem, problem_code: problem_code,
+        pin_quality: pin_quality, confidence: confidence,
         confidence_factors: confidence_factors, method: method_name, flags: flags, building: building,
         details: details, errors: validation.errors, warnings: validation.warnings, metrics: validation.metrics,
         explanation: explanation, steps: steps || [], attribution: attribution, provenance: provenance,

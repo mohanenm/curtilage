@@ -61,6 +61,8 @@ Premises from features you already have (from `Curtilage::Lookup.features` or `C
 |---|---|
 | `ok?` | The premises passed validation. Never save one that isn't. |
 | `problem` | Why they aren't usable, in words (e.g. `"no premises: no building within 30 m of the pin (it may be missing from OpenStreetMap: try buildings: :osm_or_ml)"`), or `nil` when `ok?`. |
+| `problem_code` | The same as a code for programs: `"error"` (generating the site raised), `"no_data"` (no map data covers the pin), `"no_premises"` (no polygon, e.g. no building in reach) or `"invalid"` (a polygon that failed validation); `nil` when `ok?`. |
+| `pin_given` | The pin as given. Usually `pin`; with `snap_m:`, `pin` is where the pin was moved to and `pin_given` where it came from. |
 | `ring` | The premises: `[[lng, lat], ...]`, closed, convex, at most `max_vertices` corners. `nil` if nothing could be made. |
 | `store_ring` | The store zone: the building's own outline, always inside `ring`. `nil` with `store_zone: false`. |
 | `candidates` | With `candidates: N`, up to N other premises the site could have, most confident first, each a full `Result` ([Candidates](#candidates)); `nil` otherwise. |
@@ -81,7 +83,7 @@ Premises from features you already have (from `Curtilage::Lookup.features` or `C
 | `confidence_factors` | The factors behind it: `[{ name:, met:, weight: }, ...]`, every factor listed. |
 | `provenance` | What the result was made from, to reproduce or audit it (below). |
 | `features` | The map data it was made from (`Curtilage::Features`, in metres around the pin), or `nil` unless `keep_features: true`. |
-| `to_geojson(include_store: false, properties: {})` | A GeoJSON Feature (premises) with everything above in its properties, including the attribution to show; with `include_store: true`, a FeatureCollection of premises and store zone (`properties.role`). `properties:` are merged into each feature's properties (your own id, say). |
+| `to_geojson(include_store: false, properties: {})` | A GeoJSON Feature (premises) with everything above in its properties, including the attribution to show (`pin` there is `pin_given`, the pin as given, so you can match results to your sites); with `include_store: true`, a FeatureCollection of premises and store zone (`properties.role`). `properties:` are merged into each feature's properties (your own id, say). |
 | `to_wkt`, `store_wkt`, `approach_wkt`, `pickup_wkt`, `staging_wkt` | The premises and store zone as well-known text (`POLYGON ((lng lat, ...))`), for databases and spreadsheets. |
 | `enclosing_circle`, `fit_circle` | Circles for geofences that take only circles (Android's Geofencing API, iOS's `CLCircularRegion`): `{ centre: [lng, lat], radius_m: }`. `enclosing_circle` is the smallest circle holding the whole premises (radius rounded up); `fit_circle` has the premises' area, centred on them. `nil` without premises. Also in GeoJSON properties and CSV columns. |
 | `simplified(max)` | The premises with at most `max` corners (3 or more) for platforms with a vertex limit, dropping corners only while the pin and store zone stay inside and the outline stays simple: it may keep more when that can't be done. `nil` without premises. |
