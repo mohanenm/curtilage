@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- `lookup:` options `memory_limit:`, `timeout:` and `max_output:` now reach Overture reads (`source: :overture`, and `:auto` for scattered pins), as the reference says. They were dropped there, so those reads always ran with the 1 GB memory cap, the configured timeout and the 200 MB output cap. Lookups from built files and Geofabrik builds were not affected. A test checks the options arrive.
 - `curtilage serve` with `source: :auto`: a request that hit the time limit while a Geofabrik build was running deleted the build's temporary folder under it. The request now waits for the build to finish before its folder is removed; failed Overture reads already did. A test times a call out while a stub build runs.
 
 ### Security
