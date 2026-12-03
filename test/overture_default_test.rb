@@ -30,6 +30,25 @@ class OvertureDefaultTest < Minitest::Test
     refute_predicate read(only_ml, buildings: :osm), :ok?
   end
 
+  # lookup: options documented for Overture reads reach them.
+  def test_lookup_options_reach_overture_reads
+    seen = nil
+    features = only_ml
+    reader = lambda do |pins, **opts|
+      seen = opts
+      pins.map { features }
+    end
+    with_stub(Curtilage::Overture, :features_many, reader) do
+      Curtilage.generate_many([PIN], source: :overture, data: { release: "2026-11-18.0" },
+                                     lookup: { memory_limit: "3GB", timeout: 900, max_output: 1_000, radius_deg: 0.002,
+                                               setup_sql: "SELECT 1;" })
+    end
+
+    assert_equal({ memory_limit: "3GB", timeout: 900, max_output: 1_000, radius_deg: 0.002 },
+                 seen.slice(:memory_limit, :timeout, :max_output, :radius_deg))
+    refute seen.key?(:setup_sql)
+  end
+
   def test_sites_with_an_osm_building_are_unchanged
     with_ml = scene + [polygon("ml_building", -2, -30, -6, -24, 6)]
 
