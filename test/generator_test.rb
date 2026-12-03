@@ -302,6 +302,19 @@ class GeneratorTest < Minitest::Test
   # A centre whose lot OSM maps only as aisles: a kiosk on a service road
   # that three shops front. scope: :centre finds it from the joined service
   # roads and outlines it round them and the shops.
+  # A centre takes in its own driveway to the street, as a site's lot does:
+  # without it, a car coming in by the centre's entrance isn't on site yet.
+  def test_a_centre_takes_in_its_driveway_to_the_street
+    centre = scene + [polygon("building", 11, -40, 22, -30, 32, type: "retail"),
+                      polygon("building", 12, -40, -32, -30, -22, type: "retail"),
+                      polygon("building", 13, -58, -5, -48, 5, type: "retail")]
+    driveway = road(14, "service", [[-20, -15], [-20, -40]])
+    inside = ->(features) { Curtilage::Geometry.contains?(xy(Curtilage.generate(PIN, features, preset: :centre)), [-20, -30]) }
+
+    refute inside.call(centre), "the lot and shops alone stop short of the street there"
+    assert inside.call(centre + [driveway])
+  end
+
   def centre_by_aisles
     [polygon("building", 1, -4, -3, 4, 3), road(4, "secondary", [[-200, -60], [200, -60]]),
      road(5, "service", [[-80, 12], [80, 12]]), road(6, "service", [[80, 12], [80, -40]]),
