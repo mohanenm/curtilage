@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- `lookup: { setup_sql: }` now runs for Overture reads too, after `httpfs` loads, as the reference says (for example `SET http_proxy` behind a proxy). It was dropped there, so Overture reads couldn't go through a proxy. Anything it prints is discarded, so a `CREATE SECRET` can't corrupt the output. Tests check it arrives and comes after `httpfs`.
 - `snap_m:`: a pin exactly on a building's wall or corner was moved to the building's centre (10 m off in a test) instead of 1 m inside, because there was no direction from the pin to the wall. It now heads 1 m toward the centre. A test covers a wall and a corner.
 - With `snap_m:` and `candidates:`, candidates gave the snapped pin as `moved_from` instead of the pin given. A test checks they name the pin given.
 - `lookup:` options `memory_limit:`, `timeout:` and `max_output:` now reach Overture reads (`source: :overture`, and `:auto` for scattered pins), as the reference says. They were dropped there, so those reads always ran with the 1 GB memory cap, the configured timeout and the 200 MB output cap. Lookups from built files and Geofabrik builds were not affected. A test checks the options arrive.

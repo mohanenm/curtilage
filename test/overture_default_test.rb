@@ -44,9 +44,16 @@ class OvertureDefaultTest < Minitest::Test
                                                setup_sql: "SELECT 1;" })
     end
 
-    assert_equal({ memory_limit: "3GB", timeout: 900, max_output: 1_000, radius_deg: 0.002 },
-                 seen.slice(:memory_limit, :timeout, :max_output, :radius_deg))
-    refute seen.key?(:setup_sql)
+    assert_equal({ memory_limit: "3GB", timeout: 900, max_output: 1_000, radius_deg: 0.002, setup_sql: "SELECT 1;" },
+                 seen.slice(:memory_limit, :timeout, :max_output, :radius_deg, :setup_sql))
+  end
+
+  # setup_sql runs after httpfs is loaded, so it can set DuckDB's http_proxy
+  # for Overture reads (the reference says so).
+  def test_setup_sql_comes_after_httpfs
+    sql = Curtilage::Overture.send(:setup, { setup_sql: "SET http_proxy = 'proxy.example:3128';" }, remote: true)
+
+    assert_operator sql.index("SET http_proxy"), :>, sql.index(Curtilage::DuckDB.load_sql("httpfs"))
   end
 
   def test_sites_with_an_osm_building_are_unchanged
