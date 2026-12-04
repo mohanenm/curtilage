@@ -295,7 +295,9 @@ module Curtilage
           "#{DuckDB.load_sql("httpfs")}\n.output #{File::NULL}\nCREATE TEMPORARY SECRET overture (TYPE s3, " \
             "REGION 'us-west-2', SCOPE 's3://overturemaps-us-west-2');\n.output\n" \
             "SET parquet_metadata_cache = true; SET enable_http_metadata_cache = true;"
-        end)].compact.join("\n")
+        end),
+       # Last, after httpfs (SET http_proxy for a proxy, say); a CREATE SECRET in it prints a row, so it goes nowhere.
+       (".output #{File::NULL}\n#{options[:setup_sql]}\n.output" if options[:setup_sql])].compact.join("\n")
     end
 
     # Remote reads occasionally stall and DuckDB exits without a message;
