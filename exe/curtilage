@@ -219,7 +219,7 @@ def data_flags(o, opts)
 end
 
 def style_flags(o, opts)
-  o.on("--preset NAME", "whole_lot (default), tight, centre, or a profile from --profiles") do |v|
+  o.on("--preset NAME", "whole_lot (default), arrival, tight, centre, or a profile from --profiles") do |v|
     opts[:preset] = v.to_sym
   end
   o.on("--profiles FILE", "Your own named styles (JSON or YAML) for --preset") { |v| opts[:profiles] = v }
@@ -321,19 +321,19 @@ end
 def run_chunk(opts, pins, fixes)
   local = fixes.each_with_index.filter_map { |fix, i| [i, fix] if fix }.to_h
   run(opts, pins, corrections: local).tap do |results|
-    results.each { |r| simplify(r, opts[:simplify]) } if opts[:simplify]
+    results.each { |r| simplify(r, opts[:simplify], style(opts).fetch(:validation, {})) } if opts[:simplify]
     Curtilage::H3.cover(results, opts[:h3], **opts.slice(:duckdb, :extension_directory)) if opts[:h3]
   end
 end
 
 # --simplify N: at most N corners, keeping the pin and store zone inside
-# (Result#simplified), validated again.
-def simplify(result, max)
+# (Result#simplified), validated again with the run's own limits.
+def simplify(result, max, limits)
   return unless result.ring
 
   before = result.ring.size - 1
   result.ring = result.simplified(max)
-  result.validation = Curtilage::Validation.check(result.pin, result.ring)
+  result.validation = Curtilage::Validation.check(result.pin, result.ring, **limits)
   text = "simplified #{before} corners to #{result.ring.size - 1} for --simplify #{max}"
   result.explanation << text
   (result.steps ||= []) << { step: "simplify", text: text, rule: "simplify" }

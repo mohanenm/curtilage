@@ -4,10 +4,12 @@
 
 ### Added
 
+- `Result#problem_code` (`"error"`, `"no_data"`, `"no_premises"`, `"invalid"`, or `nil` when ok) and `Result#pin_given` (the pin as given; with `snap_m:`, `pin` is the moved one). GeoJSON and NDJSON premises gain `pin` (the pin as given), `problem` and `problem_code`, so an app can match results to its sites and branch on a code. Existing fields are unchanged; the output schema lists the new ones. A test checks them on an unusable result and a snapped one.
 - Benchmark: `benchmark:wobble` moves each scored site's pin 5, 10 and 20 m toward eight compass points and scores the runs on the labels, with the share that kept the unmoved pin's building. Default view, tuning: 73% / 11.8% unmoved, 71% / 13.3% at 10 m (same building 93%), 64% / 14.3% at 20 m (80%); validation 47% / 17.1% to 46% / 16.7% at 20 m (86%).
 
 ### Fixed
 
+- `--simplify` validated the simplified outline with the default limits, ignoring a profile's `validation:` limits, so a big store allowed by the profile came back `too_large`. A test runs the command line with a profile and `--simplify`. `--preset` help now lists `arrival`.
 - `lookup: { setup_sql: }` now runs for Overture reads too, after `httpfs` loads, as the reference says (for example `SET http_proxy` behind a proxy). It was dropped there, so Overture reads couldn't go through a proxy. Anything it prints is discarded, so a `CREATE SECRET` can't corrupt the output. Tests check it arrives and comes after `httpfs`.
 - `snap_m:`: a pin exactly on a building's wall or corner was moved to the building's centre (10 m off in a test) instead of 1 m inside, because there was no direction from the pin to the wall. It now heads 1 m toward the centre. A test covers a wall and a corner.
 - With `snap_m:` and `candidates:`, candidates gave the snapped pin as `moved_from` instead of the pin given. A test checks they name the pin given.
@@ -20,6 +22,8 @@
 
 ### Changed
 
+- `scope: :centre`: a whole centre now takes in its own driveways to the street, as a site's lot does, and with `entrances: :all` every entrance its aisles lead to. Before, the centre's outline was returned before the entrance step, so its entrances were left out. Results change only with `scope: :centre`. Regional check, official driveway entrances inside, with `preset: :arrival`, `snap_m: 30` and `entrances: :all`: DC clear sites 44% to 60%, unclear 17% to 28%; Austin clear 21% to 47%, unclear 20% to 43%. The cost: sites with over 10 m2 of official road 1-3 points more, a few points fewer of the found entrances right (DC clear 61% to 53%), and in Austin "everything in" 3-4 points lower. Benchmark arrival view, tuning 78.5% / 15.8% to 80.2% / 15.8%, validation 69.3% / 14.1% to 66.5% / 14.1% (in caught / out taken in). A test checks a centre takes in its driveway.
+- Docs: an [arrival recipe](docs/recipes/arrival.md): the call (`preset: :arrival, scope: :centre, entrances: :all, snap_m: 30`), how it measures, what to store, the flags to check, and treating one GPS fix inside as not yet an arrival.
 - Docs: the README's limitations table covers pins geocoded onto the street and `snap_m: 30`, with its regional-check numbers and what it does to `result.pin`.
 - When no building is within reach of the pin, `problem` says how far the nearest one is (up to 100 m) and which `snap_m` reaches it, e.g. "the nearest is 42 m away: if the pin is on the street, try snap_m: 50". In a national sample of 1,840 places, 97 failed this way; 69 had a building 30-60 m away and 57 pins lay within 15 m of a public road. Raising the default reach to 60 m was tried and not kept: on the benchmark it changed 2 of 42 sites, gained nothing and took in 7 more outside points at one.
 - On-demand builds are kept in `~/.cache/curtilage` (or `$XDG_CACHE_HOME/curtilage`) by default and reused for a month, instead of a temporary folder deleted after each run. A state took 1-5 minutes to build on every run; now only the first, at 30 MB (DC) to 1.2 GB (Texas) of disk per state. A cached region is also built from for later scattered pins, so the same pin gives the same result alone or in a batch once its region is cached, and the Geofabrik region index is no longer downloaded each run. `CURTILAGE_CACHE_DIR=""` (or `c.cache_dir = nil`) gives the old behaviour; a home folder nothing can be written to falls back to it.

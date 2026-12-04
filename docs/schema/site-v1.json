@@ -49,6 +49,32 @@
           "type": "boolean",
           "description": "The premises passed validation. Never use one that isn't."
         },
+        "pin": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          },
+          "description": "The pin as given [lng, lat] (before any snap_m: move), on the premises feature."
+        },
+        "problem": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why the result isn't usable, in words; null when ok."
+        },
+        "problem_code": {
+          "enum": [
+            "error",
+            "no_data",
+            "no_premises",
+            "invalid",
+            null
+          ],
+          "description": "Why the result isn't usable, as a code; null when ok."
+        },
         "pin_quality": {
           "type": [
             "object",

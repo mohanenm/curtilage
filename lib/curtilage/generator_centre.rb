@@ -23,10 +23,25 @@ module Curtilage
       return nil unless poly && members.size > site.opts[:shared_lot_buildings]
       return note_large_centre(poly, site) if m2(poly) > site.opts[:centre_max_m2]
 
+      poly = centre_entrances(poly, network, site)
       site.log.flag(:shopping_centre, "mapped the whole shopping centre: #{members.size} buildings around " \
                                       "#{shared.size} shared lot(s) or aisle strips",
                     step: "whole_centre", features: members.map(&:id) + shared.map(&:id), area_after_m2: m2(poly))
       poly
+    end
+
+    # A centre's driveways to the street, as a site's own lot gets them:
+    # those leaving it within ENTRANCE_REACH_M (a centre traced round its
+    # aisles reaches the kerb along them already), and with entrances: :all
+    # every one its aisles lead to. Without them, arriving by the centre's
+    # own entrance isn't "on site" until the car is past the driveway.
+    def centre_entrances(poly, network, site)
+      unless network
+        fence = trim_at_roads(Geometry.counter_clockwise(grown_hull(poly, ENTRANCE_REACH_M)), site.features,
+                              site.target, site.opts, Log.new([], []))
+        poly = add_entrances(poly, fence, site)
+      end
+      site.opts[:entrances] == :all ? add_all_entrances(poly, site) : poly
     end
 
     def note_large_centre(poly, site)
