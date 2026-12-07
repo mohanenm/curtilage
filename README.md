@@ -66,24 +66,24 @@ Map data is fetched as needed; there's no other setup. Every option, flag and co
 
 ## How it compares
 
-Scored on the public benchmark's labelled points: the share of points that should be inside that are / of points that should stay out (roads, sidewalks, neighbours' buildings and lots, homes) that are taken in anyway. The held-out sites (two sets, of 16 and 8, in states with no tuning sites, labelled without results on screen and scored only in release checks) are the fair comparison; the 7 validation sites hold the hardest cases; the 25 tuning sites flatter curtilage. Figures from the 0.11.0 release check.
+Scored on the public benchmark's labelled points: the share of points that should be inside that are / of points that should stay out (roads, sidewalks, neighbours' buildings and lots, homes) that are taken in anyway. The held-out sites (two sets, of 16 and 8, in states with no tuning sites, labelled without results on screen and scored only in release checks) are the fair comparison; the 7 validation sites hold the hardest cases; the 25 tuning sites flatter curtilage. Figures from the 0.12.0 release check.
 
 | | Held-out, 24 | Validation, 7 | Tuning, 25 | Cost and effort | Licence of the polygons |
 |---|---|---|---|---|---|
-| curtilage | 80% / 6.6% | 47% / 17.1% | 73% / 12.3% | Free; review the flagged sites | ODbL |
+| curtilage | 80% / 6.6% | 47% / 17.1% | 73% / 11.8% | Free; review the flagged sites | ODbL |
 | 50 m circle round the pin | 80% / 23% | 47% / 14% | 62% / 37% | Free | Yours |
 | 75 m circle | 94% / 51% | 76% / 33% | 81% / 58% | Free | Yours |
-| Building grown 20 m, trimmed at public roads (`method: :building`) | not measured | 43% / 13.2% | 47% / 9.8% | Free | ODbL |
+| Building grown 20 m, trimmed at public roads (`method: :building`) | 64.5% / 4.9% | 43% / 13.2% | 47% / 9.8% | Free | ODbL |
 | Tax parcel | not measured | 73% / 8.1% (6 sites) | 63% / 14% (23 sites) | Free in some counties, paid elsewhere; collecting each county | Varies by county |
 | Building outline only | not measured | 4% / 6% | 5% / 4% (23 sites) | Free | ODbL |
 
-Hand-drawing and paid POI polygon datasets weren't scored. Counting only what every use case agrees on (building, own parking, drive-through, forecourt and entrances in; roads, neighbours and homes out), curtilage scores 85% / 3.4% held-out, 60% / 8.9% validation and 90% / 1.3% tuning.
+Hand-drawing and paid POI polygon datasets weren't scored. Counting only what every use case agrees on (building, own parking, drive-through, forecourt and entrances in; roads, neighbours and homes out), curtilage scores 85% / 3.4% held-out, 60% / 8.9% validation and 90% / 1.2% tuning.
 
 Where it loses: on the validation sites (a pin in the road, a 28,000 m2 building, large shared buildings) a 50 m circle scores about the same, a published tax parcel does better, and the building grown 20 m catches nearly as much (43% against 47%) while taking in less (13.2% against 17.1%). On the tuning sites the rules catch 73% against its 47%. curtilage starts from the building at the pin, so a pin off the business costs it more than it costs a circle, and the held-out sets hold few such pins. The "out" points sit at each lot's edge, so these are shares of points, not of ground; one person made the labels; the sets are small enough that a few points' difference is noise ([95% intervals](benchmark/README.md#how-sure-the-numbers-are)).
 
 A [regional check](benchmark/regional/README.md) also scores the defaults against official survey-grade polygons in Washington DC, Denver and six Connecticut towns. On the 105 DC sites whose lot can be put down to the business, 27% of premises take in more than 10 m2 of official road, against 99% of 50 m circles; on a sample of 351 others (shared lots and buildings, pins away from a building), 54%. Where you have parcels, `parcel_mode: :grow` catches more of the lot on the benchmark ([benchmark](benchmark/README.md#parcels)).
 
-**Status:** 0.11, rule-based; the API may change before 1.0. Experimental options (`parcel_mode: :grow`, `shared_checks`, `entrances: :all`, `alleys: :out`) are off by default.
+**Status:** 0.12, rule-based; the API may change before 1.0. Experimental options (`parcel_mode: :grow`, `shared_checks`, `entrances: :all`, `alleys: :out`) are off by default.
 
 ## How it works
 

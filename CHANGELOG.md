@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-05
+
+Release check: the held-out sets (24 sites), default view, 80.2% caught, 6.6% taken in (set 2 76.9% / 7.6%, set 3 87.0% / 4.6%); core 84.9%, 3.4%: the same as 0.11.0. The building grown 20 m and trimmed at public roads, scored for the first time: 64.5% / 4.9%. A 50 m circle: 80% / 23%, as before.
+
+Default premises change only where Overture's long footpaths are judged in pieces (below). On-demand builds are now kept in `~/.cache/curtilage` by default; `CURTILAGE_CACHE_DIR=""` keeps the old temporary folders. With `scope: :centre`, centres now take in their entrances.
+
 ### Added
 
 - `Result#problem_code` (`"error"`, `"no_data"`, `"no_premises"`, `"invalid"`, or `nil` when ok) and `Result#pin_given` (the pin as given; with `snap_m:`, `pin` is the moved one). GeoJSON and NDJSON premises gain `pin` (the pin as given), `problem` and `problem_code`, so an app can match results to its sites and branch on a code. Existing fields are unchanged; the output schema lists the new ones. A test checks them on an unusable result and a snapped one.
