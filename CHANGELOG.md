@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `scope: :centre`: a lot the store shares with one or two other businesses (not a centre) stays whole: those businesses no longer cut it off 1 m short of their buildings, which dropped the parking past them. Homes still do. Results change only with `scope: :centre`. With the arrival call (`preset: :arrival, scope: :centre, entrances: :all, snap_m: 30`): benchmark arrival view, tuning 80.2% / 15.8% to 81.9% / 17.6%, validation 66.5% / 14.1% to 78.4% / 17.7% (in caught / out taken in); centre view, validation 69.8% / 4.7% to 80.2% / 5.2%. Regional check, sites with everything in: DC clear 77% to 80%, unclear 60% to 61%, Austin clear 62% to 64%, unclear 31% to 33%; sites with over 10 m2 of a neighbour's ground DC clear 73% to 78%, Austin clear 81% to 83%; road leak about 1 point more. Making lots shared with one or two businesses into centres was tried first and lost ground (tuning arrival view 80.2% to 79.4% and 72.9%). A test checks the lot stays whole and a home still cuts it.
+
 ## [0.12.0] - 2026-12-05
 
 Release check: the held-out sets (24 sites), default view, 80.2% caught, 6.6% taken in (set 2 76.9% / 7.6%, set 3 87.0% / 4.6%); core 84.9%, 3.4%: the same as 0.11.0. The building grown 20 m and trimmed at public roads, scored for the first time: 64.5% / 4.9%. A 50 m circle: 80% / 23%, as before.

@@ -16,17 +16,17 @@ results = Curtilage.generate_many(pins, preset: :arrival, scope: :centre, entran
 ```
 
 - `preset: :arrival` keeps the sidewalk and stops at the kerb, so a car pulling in is on site as it crosses it.
-- `scope: :centre` makes a store on a shared shopping-centre lot get the whole centre, with its own driveways to the street (flag `shopping_centre`): a customer parked anywhere in it has arrived. A centre over 50,000 m2 (a regional mall) keeps the store's own share instead (flag `large_centre`).
+- `scope: :centre` counts shared ground as on site: a lot shared with one or two other businesses stays whole, and a store on a shared shopping-centre lot gets the whole centre, with its own driveways to the street (flag `shopping_centre`): a customer parked anywhere in it has arrived. A centre over 50,000 m2 (a regional mall) keeps the store's own share instead (flag `large_centre`).
 - `entrances: :all` follows the driveways from the lot (or the centre) to every place they meet a public road and takes each in, up to the kerb, so a car coming in by any entrance is on site as it turns in. Slower (about 0.3 s a site) and the outline isn't convex.
 - `snap_m: 30` moves a pin geocoded onto the street onto the nearest building first, so the premises don't reach into the road to hold it (flag `pin_moved`). Without it, a pin on the near side of a road can put part of the carriageway on site, and drivers passing by "arrive".
 - `approach_m: 150` adds the "in the area" zone, the premises grown 150 m.
 
 How the call measures:
 
-- Public benchmark, labelled points, arrival view (in caught / out taken in): tuning sites, `preset: :arrival` alone 73% / 9.3%, the call above 80% / 15.8%; validation sites 47% / 17.6% and 67% / 14.1%. The centre takes in more of where a customer could park; the cost is more ground that isn't the store's.
+- Public benchmark, labelled points, arrival view (in caught / out taken in): tuning sites, `preset: :arrival` alone 73% / 9.3%, the call above 82% / 17.6%; validation sites 47% / 17.6% and 78% / 17.7%. The centre takes in more of where a customer could park; the cost is more ground that isn't the store's.
 - Regional check, official driveway entrances inside the outline, clear sites: DC 47% with `preset: :arrival` alone, 60% with the call above; Austin 12% and 47%. Unclear sites (shared lots, units): DC 18% and 28%, Austin 12% and 43%.
 - The cost there: more sites with over 10 m2 of official road inside (DC clear 34% to 48%, Austin 25% to 43%). That's why one fix inside isn't an arrival (below).
-- A lot shared by only two or three businesses isn't a centre: it's still split between them by nearest building (flag `shared_lot`). Counting those as centres was tried and lost ground on the benchmark.
+- A lot the store shares with one or two other businesses isn't a centre, but with `scope: :centre` it stays whole: the other businesses don't cut it off (homes still do). Regional check, sites with everything in: DC clear 77% to 80%, Austin clear 62% to 64%, unclear 31% to 33%; the cost is more of the neighbours' ground (DC clear 73% to 78% of sites with over 10 m2).
 
 ## What to store per site
 

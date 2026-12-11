@@ -150,7 +150,25 @@ module Curtilage
       grown = keep_claimed(poly, lot_box(poly + parts.select { |p| p.size >= 3 }.flatten(1), far, site.target))
       grown = add_entrances(grown, far, site) unless only_aisles?(lots)
       note_lot_taken(poly, grown, lots, site)
-      keep_off_neighbours(grown, site.features, site.target, site.opts, site.log)
+      keep_off_neighbours(grown, site.features, site.target, site.opts, site.log, skip: lot_sharers(lots, site))
+    end
+
+    # With scope: :centre shared ground is on site, so a business sharing a
+    # claimed lot doesn't cut it off (homes still do): parking anywhere in a
+    # lot the store shares with one or two others counts, as in a centre.
+    def lot_sharers(lots, site)
+      return [] unless site.opts[:scope] == :centre
+
+      features, target, opts, log = site.to_a
+      sharers = neighbours(features, target, opts).select do |other|
+        !home?(other, features, opts) &&
+          lots.any? { |lot| lot.kind != "building" && touches?(lot, other, opts, opts[:lot_share_reach_m]) }
+      end
+      unless sharers.empty?
+        log.note("kept the lot shared with building #{sharers.map(&:id).join(", ")} whole (scope: :centre)",
+                 step: "share_lot", rule: "scope", features: sharers.map(&:id))
+      end
+      sharers
     end
 
     # Taking in the lot never gives up ground the premises already held. The
@@ -277,10 +295,11 @@ module Curtilage
       nearest_first(touching, target)
     end
 
-    # Stops 1 m short of any neighbouring building the lot reached.
-    def keep_off_neighbours(poly, features, target, opts, log)
+    # Stops 1 m short of any neighbouring building the lot reached (but
+    # those in skip).
+    def keep_off_neighbours(poly, features, target, opts, log, skip: [])
       area = Geometry.bounds(poly)
-      near = neighbours(features, target, opts).select { |other| Geometry.bounds_near?(area, other.bounds) }
+      near = (neighbours(features, target, opts) - skip).select { |other| Geometry.bounds_near?(area, other.bounds) }
       nearest_first(near, target).each { |other| poly = line_off_neighbour(poly, other, target, log) }
       poly
     end
