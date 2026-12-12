@@ -315,6 +315,24 @@ class GeneratorTest < Minitest::Test
     assert inside.call(centre + [driveway])
   end
 
+  # A lot shared with one other business, wrapping round it: by default the
+  # premises stop short of that business, cutting off the parking beside it;
+  # with scope: :centre the whole lot counts (shared ground is on site), but
+  # a home still cuts it.
+  def test_with_scope_centre_a_lot_shared_with_another_business_stays_whole
+    corners = [[12, -20], [70, -20], [70, 15], [50, 15], [50, 40], [12, 40], [12, -20]]
+    lot = { "feature" => "parking", "id" => 3, "highway" => nil,
+            "geometry" => { "type" => "Polygon", "coordinates" => [corners.map { |x, y| lnglat(x, y) }] } }
+    site = lambda do |type|
+      [polygon("building", 1, -10, -7.5, 10, 7.5), lot, polygon("building", 2, 52, 17, 70, 40, type: type)]
+    end
+    beside = ->(features, **opts) { Curtilage::Geometry.contains?(xy(Curtilage.generate(PIN, features, **opts)), [60, 0]) }
+
+    refute beside.call(site.call("retail"))
+    assert beside.call(site.call("retail"), scope: :centre)
+    refute beside.call(site.call("house"), scope: :centre)
+  end
+
   def centre_by_aisles
     [polygon("building", 1, -4, -3, 4, 3), road(4, "secondary", [[-200, -60], [200, -60]]),
      road(5, "service", [[-80, 12], [80, 12]]), road(6, "service", [[80, 12], [80, -40]]),
