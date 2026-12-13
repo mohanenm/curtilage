@@ -26,6 +26,7 @@ How the call measures:
 - Public benchmark, labelled points, arrival view (in caught / out taken in): tuning sites, `preset: :arrival` alone 73% / 9.3%, the call above 82% / 17.6%; validation sites 47% / 17.6% and 78% / 17.7%. The centre takes in more of where a customer could park; the cost is more ground that isn't the store's.
 - Regional check, official driveway entrances inside the outline, clear sites: DC 47% with `preset: :arrival` alone, 60% with the call above; Austin 12% and 47%. Unclear sites (shared lots, units): DC 18% and 28%, Austin 12% and 43%.
 - The cost there: more sites with over 10 m2 of official road inside (DC clear 34% to 48%, Austin 25% to 43%). That's why one fix inside isn't an arrival (below).
+- In centres OpenStreetMap maps only as service roads, `entrances: :all` keeps the outline traced round the aisles, where without it the outline often falls back to a convex one that also covers parking between them. So in Austin it finds far more entrances (clear sites 6% to 48%) but holds everything a little less often (clear 65% to 64%, unclear 34% to 33%).
 - A lot the store shares with one or two other businesses isn't a centre, but with `scope: :centre` it stays whole: the other businesses don't cut it off (homes still do). Regional check, sites with everything in: DC clear 77% to 80%, Austin clear 62% to 64%, unclear 31% to 33%; the cost is more of the neighbours' ground (DC clear 73% to 78% of sites with over 10 m2).
 
 ## What to store per site
