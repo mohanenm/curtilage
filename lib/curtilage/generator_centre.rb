@@ -160,7 +160,7 @@ module Curtilage
     def network_centre(strips, site)
       features, target, opts, log = site.to_a
       members = centre_members(strips, site)
-      grid = centre_grid(strips.map(&:xy) + members.map(&:hull))
+      grid = centre_grid(strips.map(&:xy) + members.map(&:hull) + centre_lots(strips, site))
       features.buildings.each { |b| grid.erase(grown_hull(b.hull, NOTCH_GAP_M)) if home?(b, features, opts) }
       return nil unless grid.keep_part?(Geometry.centroid(target.hull))
 
@@ -168,6 +168,23 @@ module Curtilage
       return nil if xy.size < 3 || Geometry.self_intersects?(xy)
 
       [trim_at_roads(xy, features, target, opts, log), members]
+    end
+
+    # Mapped parking along the aisles (the site's own lot among it), not
+    # beside homes, as far as the aisles are followed (CENTRE_REACH_M):
+    # without it the outline is aisles and shop walls only, and cuts across
+    # the car parks between them. Rings.
+    def centre_lots(strips, site)
+      features, _, opts, = site.to_a
+      homes = features.buildings.select { |b| home?(b, features, opts) }
+      reach = fence(site, CENTRE_REACH_M)
+      features.parking.filter_map do |lot|
+        next unless strips.any? { |s| touches?(lot, s, opts, opts[:lot_share_reach_m]) } &&
+                    homes.none? { |h| touches?(lot, h, opts, opts[:lot_share_reach_m]) }
+
+        part = Geometry.clip_convex(lot.xy, reach)
+        part if part.size >= 3
+      end
     end
 
     # A grid of a metre or two over the rings, painted, small gaps closed.
