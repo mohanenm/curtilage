@@ -66,7 +66,7 @@ Map data is fetched as needed; there's no other setup. Every option, flag and co
 
 ## How it compares
 
-Scored on the public benchmark's labelled points: the share of points that should be inside that are / of points that should stay out (roads, sidewalks, neighbours' buildings and lots, homes) that are taken in anyway. The held-out sites (two sets, of 16 and 8, in states with no tuning sites, labelled without results on screen and scored only in release checks) are the fair comparison; the 7 validation sites hold the hardest cases; the 25 tuning sites flatter curtilage. Figures from the 0.12.0 release check.
+Scored on the public benchmark's labelled points: the share of points that should be inside that are / of points that should stay out (roads, sidewalks, neighbours' buildings and lots, homes) that are taken in anyway. The held-out sites (two sets, of 16 and 8, in states with no tuning sites, labelled without results on screen and scored only in release checks) are the fair comparison; the 7 validation sites hold the hardest cases; the 25 tuning sites flatter curtilage. Figures from the 0.13.0 release check.
 
 | | Held-out, 24 | Validation, 7 | Tuning, 25 | Cost and effort | Licence of the polygons |
 |---|---|---|---|---|---|
@@ -83,7 +83,7 @@ Where it loses: on the validation sites (a pin in the road, a 28,000 m2 building
 
 A [regional check](benchmark/regional/README.md) also scores the defaults against official survey-grade polygons in Washington DC, Denver and six Connecticut towns. On the 105 DC sites whose lot can be put down to the business, 27% of premises take in more than 10 m2 of official road, against 99% of 50 m circles; on a sample of 351 others (shared lots and buildings, pins away from a building), 54%. Where you have parcels, `parcel_mode: :grow` catches more of the lot on the benchmark ([benchmark](benchmark/README.md#parcels)).
 
-**Status:** 0.12, rule-based; the API may change before 1.0. Experimental options (`parcel_mode: :grow`, `shared_checks`, `entrances: :all`, `alleys: :out`) are off by default.
+**Status:** 0.13, rule-based; the API may change before 1.0. Experimental options (`parcel_mode: :grow`, `shared_checks`, `entrances: :all`, `alleys: :out`) are off by default.
 
 ## How it works
 
