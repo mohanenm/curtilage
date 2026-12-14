@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-14
+
+Release check: the held-out sets (24 sites), default view, 80.2% caught, 6.6% taken in (set 2 76.9% / 7.6%, set 3 87.0% / 4.6%); core 84.9%, 3.4%: the same as 0.12.0. Default results don't change; only `scope: :centre` results do.
+
 ### Changed
 
 - `scope: :centre`: a centre found from its aisles (where OpenStreetMap maps the lot only as service roads) also takes in the mapped parking beside them, as far as the aisles are followed (150 m). Before, it was outlined round the aisle strips and the shops only, and cut across car parks between them. Benchmark, with the arrival call, arrival view: validation 78.4% / 17.7% to 80.3% / 17.7% (one site, 21 to 25 points caught), tuning unchanged in caught, 17.6% to 17.9% taken in. Regional check (DC, Austin): within a point everywhere. Clipping the parking to the aisles' reach keeps a centre from growing past `centre_max_m2` (without it one tuning site fell back to the store's share). Filling wider gaps between aisles (12 m instead of 6) was tried and not kept: 1-2 points more of everything in, 1-2 points more road leak. A test checks a traced centre takes in a lot beside its aisle.
