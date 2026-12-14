@@ -352,6 +352,23 @@ class GeneratorTest < Minitest::Test
     refute_includes Curtilage.generate(PIN, centre_by_aisles).flags, :shopping_centre, "only with scope: :centre"
   end
 
+  # A centre traced round its aisles takes in the mapped parking beside them,
+  # not just the strips and the shop walls.
+  def test_a_traced_centre_takes_in_the_parking_beside_its_aisles
+    traced = lambda do |features|
+      g = Curtilage::Generator
+      f = Curtilage::Features.new(PIN, features)
+      opts = g.checked_options(Curtilage.send(:preset_options, :centre))
+      log = g::Log.new([], [])
+      site = g::Site.new(f, g.find_building(f, opts, log), opts, log)
+      xy, = g.send(:network_centre, g.centre_network(site), site)
+      Curtilage::Geometry.contains?(xy, [50, -15])
+    end
+
+    refute traced.call(centre_by_aisles)
+    assert traced.call(centre_by_aisles + [polygon("parking", 20, 30, -25, 70, 1)])
+  end
+
   # The same service road behind houses is an alley, not a centre.
   def test_an_alley_behind_houses_is_not_a_centre
     homes = centre_by_aisles.map { |f| f["highway"] == "retail" ? f.merge("highway" => "house") : f }
