@@ -102,7 +102,8 @@ module Curtilage
        DuckDB.memory_limit(memory_limit),
        DuckDB.load_sql("spatial"),
        (DuckDB.load_sql("httpfs") if files.any? { |f| f.to_s.match?(REMOTE) }),
-       setup_sql].compact.join("\n")
+       # A CREATE SECRET prints a row of its own, which would land in the -json output.
+       (".output #{File::NULL}\n#{setup_sql}\n.output" if setup_sql)].compact.join("\n")
     end
 
     # wkb::GEOMETRY: DuckDB 1.4 reads the column as a geometry already, 2.0
