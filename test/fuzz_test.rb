@@ -206,4 +206,20 @@ class FuzzTest < Minitest::Test
       assert Curtilage::Validation.check(pin, result.ring).ok?, pin.inspect
     end
   end
+
+  # One multipolygon's parts count toward the feature cap like features.
+  def test_parts_count_toward_the_feature_cap
+    lng, lat = PIN
+    parts = Array.new(Curtilage::Features::MAX_FEATURES + 5) do |i|
+      x = lng + (0.0001 * (i % 150))
+      y = lat + (0.0001 * (i / 150))
+      [[[x, y], [x + 0.00005, y], [x + 0.00005, y + 0.00005], [x, y + 0.00005], [x, y]]]
+    end
+    building = { "id" => 1, "feature" => "building",
+                 "geometry" => { "type" => "MultiPolygon", "coordinates" => parts } }
+    features = Curtilage::Features.new(PIN, [building])
+
+    assert_equal Curtilage::Features::MAX_FEATURES, features.buildings.size
+    assert_equal 5, features.dropped
+  end
 end
