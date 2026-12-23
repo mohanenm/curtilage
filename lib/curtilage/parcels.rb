@@ -60,15 +60,26 @@ module Curtilage
     def from_parquet(source, pins, lookup)
       options = Curtilage.duckdb_options(lookup)
       Lookup.check_files([source])
+      pins.each_slice(Lookup::PINS_PER_CALL).flat_map { |batch| read_batch(source, batch, options) }
+    end
+
+    # Like Lookup.read_batch: small lots in a dense city can pass the output
+    # cap, so such a batch is read again in halves.
+    def read_batch(source, pins, options)
       sql = [Lookup.setup([source], options[:extension_directory], options[:setup_sql],
-                          options.fetch(:duckdb, "duckdb"), options.fetch(:memory_limit, Lookup::DEFAULT_MEMORY)),
+                          options[:duckdb], options.fetch(:memory_limit, Lookup::DEFAULT_MEMORY)),
              query(source, pins)].join("\n")
-      out, err, status = DuckDB.capture(options.fetch(:duckdb, "duckdb"), sql, "-json",
+      out, err, status = DuckDB.capture(options[:duckdb], sql, "-json",
                                         timeout: options.fetch(:timeout, Curtilage.config.duckdb_timeout),
-                                        max_output: Lookup::MAX_OUTPUT_BYTES)
+                                        max_output: options.fetch(:max_output, Lookup::MAX_OUTPUT_BYTES))
       raise Lookup::Error, "duckdb failed reading parcels: #{err.strip[0, 500]}" unless status.success?
 
       Lookup.group(out, pins.size)
+    rescue OutputTooLarge
+      raise if pins.size == 1
+
+      half = pins.size / 2
+      read_batch(source, pins.first(half), options) + read_batch(source, pins.drop(half), options)
     end
 
     def query(source, pins)
