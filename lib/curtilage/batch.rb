@@ -15,7 +15,9 @@ module Curtilage
     STREAMED = %i[ndjson csv].freeze
     CONVERTED = GisFormats::FORMATS
 
-    attr_reader :done
+    # done: ids already in the part file (and those added since);
+    # resumed: how many sites the part file held, and how many were ok.
+    attr_reader :done, :resumed
 
     # out: a path, or nil for io. resume: carry on from OUT.part. duckdb:
     # { duckdb:, extension_directory: } for the converted formats.
@@ -27,6 +29,7 @@ module Curtilage
       @io = output
       @duckdb = duckdb
       @done = Set.new
+      @resumed = [0, 0]
       @buffer = [[], []]
       check(out, resume)
       if out && streamed?
@@ -80,15 +83,22 @@ module Curtilage
       File.delete(part)
     end
 
+    # NOFOLLOW: a symlink planted at the part's fixed name would otherwise
+    # have results written wherever it points.
     def open_part(resume)
+      raise ArgumentError, "#{part} is a symlink: remove it" if File.symlink?(part)
+
       if resume && File.file?(part)
         keep_whole_lines
-        @done = Set.new(written_ids)
-        @file = File.open(part, "a")
+        rows = written_rows
+        @done = Set.new(rows.map(&:first))
+        @resumed = [rows.size, rows.count(&:last)]
+        @file = File.open(part, File::WRONLY | File::APPEND | File::NOFOLLOW)
       else
-        @file = File.open(part, "w")
-        @file.write(Formats.csv_text([Formats::CSV_COLUMNS])) if @format == :csv
+        @file = File.open(part, File::WRONLY | File::CREAT | File::TRUNC | File::NOFOLLOW, 0o644)
       end
+      # A run killed before its first chunk leaves an empty part: it still needs a header.
+      @file.write(Formats.csv_text([Formats::CSV_COLUMNS])) if @format == :csv && File.empty?(part)
     end
 
     # A crash can cut the last line short: drop it, so its site runs again.
@@ -99,12 +109,19 @@ module Curtilage
       File.truncate(part, (text.rindex("\n") || -1) + 1)
     end
 
-    def written_ids
+    # [id, ok?] for each site in the part file. CSV ids come back without
+    # the quote that guards a formula-like id (-NxAbc12, @store7).
+    def written_rows
       text = File.read(part, encoding: "utf-8")
       if @format == :csv
-        Formats.parse_csv(text, max_rows: Float::INFINITY).drop(1).map(&:first)
+        header, *rows = Formats.parse_csv(text, max_rows: Float::INFINITY)
+        ok = header.to_a.index("ok")
+        rows.map { |row| [Formats.csv_value(row.first), ok && row[ok] == "true"] }
       else
-        text.each_line.map { |l| JSON.parse(l).dig("properties", "id").to_s }
+        text.each_line.map do |l|
+          props = JSON.parse(l)["properties"]
+          [props["id"].to_s, props["ok"] == true]
+        end
       end
     rescue JSON::ParserError, ArgumentError => e
       raise ArgumentError, "can't resume from #{part}: #{e.message[0, 200]}"

@@ -303,7 +303,9 @@ end
 
 def run_batch(opts, sites, todo, fixes, batch)
   pins, ids = sites
-  totals = Hash.new(0)
+  # Sites from an earlier, resumed run count too, or a failure there would exit 0.
+  before, before_ok = batch.resumed
+  totals = Hash.new(0).merge(all: before, ok: before_ok, kept: before)
   progress = Curtilage::Batch::Progress.new(todo.size) if opts[:progress] || ($stderr.tty? && !opts[:quiet])
   with_run_cache(opts, todo.size) do |cache|
     todo.each_slice(Curtilage::Batch::CHUNK) do |chunk|

@@ -384,6 +384,11 @@ module Curtilage
       text.match?(/[",\r\n]/) ? "\"#{text.gsub('"', '""')}\"" : text
     end
 
+    # A cell as written, without csv_field's guard quote.
+    def csv_value(text)
+      text.start_with?("'") && text[1..].match?(FORMULA) && !text[1..].match?(PLAIN_NUMBER) ? text[1..] : text
+    end
+
     # RFC 4180: rows of fields; quoted fields may hold commas, quotes ("")
     # and newlines. Blank lines are skipped. Rows, columns and field length
     # are capped as it reads, so an oversized file fails early.
