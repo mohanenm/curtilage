@@ -40,6 +40,14 @@ class CorrectionsTest < Minitest::Test
     assert_in_delta 0.0, unclosed.confidence
   end
 
+  # A ring with bad coordinates is dropped, not written out (raw into KML, say).
+  def test_a_ring_with_bad_coordinates_is_dropped
+    hostile = Curtilage::Corrections.result(PIN, [["</coordinates><NetworkLink>", 1], [0, 0], [1, 1]])
+
+    refute_predicate hostile, :ok?
+    assert_nil hostile.ring
+  end
+
   def test_a_store_zone_must_sit_inside
     inside = Curtilage::Corrections.result(PIN, premises, store_ring: square(-10, -7, 10, 7))
     outside = Curtilage::Corrections.result(PIN, premises, store_ring: square(30, -7, 50, 7))
