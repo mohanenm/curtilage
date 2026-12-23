@@ -76,6 +76,22 @@ class CatalogueTest < Minitest::Test
     end
   end
 
+  def test_a_missing_or_empty_folder_is_an_error
+    Dir.mktmpdir do |dir|
+      assert_raises(ArgumentError) { Curtilage::Catalogue.from_dir(File.join(dir, "gone")) }
+      assert_raises(ArgumentError) { Curtilage::Catalogue.from_dir(dir) }
+    end
+  end
+
+  def test_metadata_cant_point_outside_the_folder
+    Dir.mktmpdir do |dir|
+      File.write(File.join(dir, "x.json"),
+                 JSON.generate(format: 1, parquet: "../elsewhere/x.parquet", bbox: [-85, 34, -80, 37]))
+
+      assert_raises(Curtilage::Error) { Curtilage::Catalogue.from_dir(dir) }
+    end
+  end
+
   def test_unreadable_region_file_is_a_curtilage_error
     Dir.mktmpdir do |dir|
       File.write(File.join(dir, "cut.json"), '{"format": 1, "parquet": "cut.parquet", "bbox": [')

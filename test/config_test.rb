@@ -21,6 +21,14 @@ class ConfigTest < Minitest::Test
     assert_equal :overture, Curtilage.config.source
   end
 
+  def test_an_unknown_offline_value_raises
+    with_env("CURTILAGE_OFFLINE" => "on") { assert_raises(ArgumentError) { Curtilage.switch("CURTILAGE_OFFLINE") } }
+    with_env("CURTILAGE_OFFLINE" => "YES") { assert Curtilage.switch("CURTILAGE_OFFLINE") }
+    Curtilage.configure { |c| c.offline = 1 }
+
+    assert_raises(ArgumentError) { Curtilage.offline? }
+  end
+
   # Builds are kept in the user's cache folder unless told otherwise; an
   # empty CURTILAGE_CACHE_DIR, or nowhere writable, means temporary folders.
   def test_default_cache_folder
@@ -56,13 +64,10 @@ class ConfigTest < Minitest::Test
   # premises picks its data source from the configuration; with no data at
   # all for a pin, the result says so instead of raising.
   def test_premises_without_data_is_flagged
-    Dir.mktmpdir do |dir|
-      catalogue = Curtilage::Catalogue.from_dir(dir)
-      result = Curtilage.premises([-80.0, 35.0], catalogue: catalogue)
+    result = Curtilage.premises([-80.0, 35.0], catalogue: Curtilage::Catalogue.new([]))
 
-      refute_predicate result, :ok?
-      assert_includes result.flags, :no_data
-    end
+    refute_predicate result, :ok?
+    assert_includes result.flags, :no_data
   end
 
   # A fake DuckDB that exits silently on its first call and answers on the
