@@ -2,6 +2,33 @@
 
 ## [Unreleased]
 
+### Breaking
+
+- `Catalogue.from_dir` raises `ArgumentError` for a missing folder or one with no region files. Before, every site came back "no premises" (a cache lost at a restart looked like missing buildings). It also refuses a region file whose `parquet` isn't a plain file name, which could point outside the folder or bucket.
+- `CURTILAGE_OFFLINE` takes `1`, `true`, `yes`, `0`, `false`, `no` or nothing; anything else raises. Before, `on` or `enabled` quietly left the network on. `offline` set in `configure` must be `true` or `false`.
+
+### Changed
+
+- `curtilage serve` no longer lists `--parcels` and `--parcel-mode`: it accepted them and ignored them.
+- DuckDB runs with `-init /dev/null` and curl with `--disable`, so `~/.duckdbrc` and `~/.curlrc` can't change a run (turn off certificate checks, say, or add output that breaks parsing).
+- Builds read Geofabrik's layers with GDAL's shapefile driver only: a zip member in another format (a VRT) could read local files or fetch URLs.
+- Overture file links must be whole paths in Overture's bucket, not just start with it: on DuckDB 1.4, `?s3_endpoint=` on a link could send reads elsewhere.
+- One feature's parts count toward the 20,000-feature cap. A multipolygon of 20,000 parts near a pin took 90-220 s to generate.
+
+### Fixed
+
+- `preset: :tight` with `candidates:` turned every site into an error (`unknown option(s): method`).
+- `lookup: { setup_sql: "CREATE SECRET ..." }` broke every lookup from built files: the row `CREATE SECRET` prints reached the JSON output. Its output is now discarded, as for Overture reads.
+- Parcels from GeoParquet are read 500 pins at a time and in halves past the output cap, like map data, and take `lookup: { max_output: }`. A dense batch failed whole.
+- A cached region built without ML footprints was reused for up to a month by calls asking for them (`data: { ml_footprints: "microsoft" }`). It's rebuilt.
+- `--resume` with CSV: a run killed before its first chunk left an empty part, and the resumed file had no header; ids starting `-`, `@`, `=` or `+` (written with a guard quote) were never matched, so those sites ran again and appeared twice; and the exit code and "N of M ok" counted only the sites run this time.
+- A corrected ring with invalid coordinates was kept on the result: KML wrote it out raw (an injected element) and other formats crashed. It's dropped, and the result isn't `ok?`.
+- The run's `.part` file followed a symlink planted at its name, writing results wherever it pointed. It's refused.
+- `preview` accepted `--simplify` and `--h3` and ignored them; it applies them now.
+- The command line wrote its messages with `Kernel#warn`, so `RUBYOPT=-W0` hid every error and progress line.
+- `generate --help` showed a stray `- reads standard input` line and `--in` without `FILE`.
+- The tests read `CURTILAGE_` settings from the shell (`CURTILAGE_SOURCE`, `CURTILAGE_BENCHMARK_DIR`, ...), so a shell set up for a private benchmark failed them. They're cleared first.
+
 ## [0.13.0] - 2026-12-14
 
 Release check: the held-out sets (24 sites), default view, 80.2% caught, 6.6% taken in (set 2 76.9% / 7.6%, set 3 87.0% / 4.6%); core 84.9%, 3.4%: the same as 0.12.0. Default results don't change; only `scope: :centre` results do.
