@@ -25,8 +25,11 @@ module Curtilage
     # DUCKDB_AGENT_MODE=0: run from an AI coding tool (AI_AGENT, CLAUDECODE
     # and the like), DuckDB 2.0 switches to an "agent mode" that changes its
     # output and prints a notice on stderr. Older versions ignore it.
+    # -init /dev/null: a ~/.duckdbrc would otherwise run before our SQL.
+    # [duckdb, duckdb]: never through a shell, even with no other arguments.
     def capture(duckdb, sql, *args, timeout: Curtilage.config.duckdb_timeout, max_output: nil)
-      Open3.popen3({ "DUCKDB_AGENT_MODE" => "0" }, duckdb, *args, pgroup: true) do |stdin, stdout, stderr, wait|
+      command = [[duckdb, duckdb], *args, "-init", File::NULL]
+      Open3.popen3({ "DUCKDB_AGENT_MODE" => "0" }, *command, pgroup: true) do |stdin, stdout, stderr, wait|
         feed, out, err = pipe_threads([stdin, stdout, stderr], sql, max_output, wait.pid)
         finished = begin
           wait.join(timeout)

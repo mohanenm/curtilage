@@ -143,9 +143,11 @@ module Curtilage
                  .find { |file| File.executable?(file) && !File.directory?(file) }
     end
 
+    # --disable (first): ignore ~/.curlrc, which could turn off certificate
+    # checks or follow redirects to other hosts.
     def curl_args(host, path)
       allowed!(host)
-      [curl, "--silent", "--show-error", "--fail", "--proto", "=https", "--connect-timeout", "30",
+      [curl, "--disable", "--silent", "--show-error", "--fail", "--proto", "=https", "--connect-timeout", "30",
        "--speed-limit", "1000", "--speed-time", "60", "https://#{host}#{path}"]
     end
 

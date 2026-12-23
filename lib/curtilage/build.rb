@@ -190,7 +190,10 @@ module Curtilage
       files = dirs.flat_map { |d| Dir.glob(File.join(d, "gis_osm_#{layer}_free_*.shp")) }.sort
       raise Error, "no #{layer} shapefile in #{dirs.join(", ")}" if files.empty?
 
-      reads = files.map { |f| "SELECT * FROM ST_Read(#{quote(f)})" }.join(" UNION ALL BY NAME ")
+      # Shapefile driver only: a member of another format (a VRT, say) could
+      # make GDAL read local files or fetch URLs.
+      reads = files.map { |f| "SELECT * FROM ST_Read(#{quote(f)}, allowed_drivers = ['ESRI Shapefile'])" }
+      reads = reads.join(" UNION ALL BY NAME ")
       "CREATE VIEW #{layer}_src AS #{reads};"
     end
 
