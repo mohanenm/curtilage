@@ -131,11 +131,15 @@ module Curtilage
       end
     end
 
+    # A whole link into Overture's bucket, nothing more: a prefix check
+    # would let ?s3_endpoint=... send reads to another host (DuckDB 1.4).
+    def file_link?(href) = href.to_s.start_with?(BUCKET) && href.to_s.match?(%r{\As3://[\w.-]+/[\w.=/-]+\.parquet\z})
+
     def place_files(index, bbox, options)
       sql = "SELECT assets.aws.alternate.s3.href AS href FROM read_parquet(#{quote(index)}) " \
             "WHERE collection = 'place' AND #{box_filter("bbox", bbox)};"
       hrefs = run([setup(options, remote: false), sql].join("\n"), options).map { |r| r["href"] }
-      hrefs.select { |h| h.to_s.start_with?(BUCKET) }
+      hrefs.select { |h| file_link?(h) }
     end
 
     PLACE_COLUMNS = "id, names.\"primary\" AS name, brand.names.\"primary\" AS brand, " \
@@ -193,7 +197,7 @@ module Curtilage
       end
       rows = run([setup(options, remote: false), "#{selects.join(" UNION ALL ")};"].join("\n"), options)
       rows.group_by { |r| [r["pin_index"], r["collection"]] }.transform_values do |list|
-        list.map { |r| r["href"] }.select { |h| h.to_s.start_with?(BUCKET) }
+        list.map { |r| r["href"] }.select { |h| file_link?(h) }
       end
     end
 
