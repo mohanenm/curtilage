@@ -60,6 +60,15 @@ class CliTest < Minitest::Test
     end
   end
 
+  # Errors still show with Ruby's warnings turned off; serve takes no parcels.
+  def test_errors_show_under_w0_and_serve_lists_no_parcels
+    _, err, status = cli("generate", "--pin", "nonsense", env: { "RUBYOPT" => "-W0" })
+
+    assert_equal 2, status.exitstatus
+    refute_empty err.strip
+    refute_includes cli("serve", "--help")[0], "--parcels"
+  end
+
   def test_missing_duckdb_exits_three
     with_setup do |dir, args|
       _, err, status = cli("generate", *args, "--duckdb", File.join(dir, "no-such-duckdb"))

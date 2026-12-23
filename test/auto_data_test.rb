@@ -65,6 +65,22 @@ class AutoDataTest < Minitest::Test
     end
   end
 
+  def test_a_build_without_footprints_is_rebuilt_when_they_are_asked_for
+    built = []
+    builder = lambda do |region, dir, name|
+      built << region.path
+      fake_build(dir, name, region)
+    end
+    Dir.mktmpdir do |dir|
+      [nil, nil, "microsoft"].each do |ml|
+        Curtilage::AutoData.new(cache_dir: dir, regions: Curtilage::Regions.parse(index), builder: builder,
+                                ml_footprints: ml, log: StringIO.new).catalogue_for([[-75.0, 35.0]])
+      end
+
+      assert_equal ["test/big/east"] * 2, built
+    end
+  end
+
   def test_a_cache_others_can_write_to_is_refused
     Dir.mktmpdir do |dir|
       fresh = File.join(dir, "new-cache")

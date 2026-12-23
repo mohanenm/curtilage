@@ -80,6 +80,7 @@ module Curtilage
       @footways = []
       @alleys = []
       @dropped = 0
+      @parts = 0
       @seen = {}
       ordered = Order.in_order(features)
       @sha256 = Digest::SHA256.hexdigest(ordered.map(&:first).join("\n"))
@@ -138,7 +139,10 @@ module Curtilage
       parts.each { |coords| add_part(feature, kind, coords) }
     end
 
+    # Parts count toward the cap too: one multipolygon of 30,000 parts
+    # would otherwise cost as much as 30,000 features.
     def add_part(feature, kind, coords)
+      return @dropped += 1 if (@parts += 1) > MAX_FEATURES
       return @dropped += 1 unless coords.is_a?(Array) && coords.size <= MAX_VERTICES
       return @dropped += 1 unless Geometry.valid_coordinates?(coords)
 

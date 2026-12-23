@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
-# The tests stub the network; the ones about offline mode set it themselves.
-# Left set from the shell, it refused the stubs (CURTILAGE_OFFLINE=1 rake).
-ENV.delete("CURTILAGE_OFFLINE")
+# Settings from the shell (CURTILAGE_OFFLINE, _SOURCE, _BENCHMARK_DIR, ...)
+# would change what the tests do; the ones about a setting set it themselves.
+# Kept: where DuckDB and its extensions are, and CI's integration switch.
+(ENV.keys.grep(/\ACURTILAGE_/) - %w[CURTILAGE_DUCKDB CURTILAGE_EXTENSIONS CURTILAGE_INTEGRATION]).each do |key|
+  ENV.delete(key)
+end
 # Nor should they write to your real cache folder; the ones about it set their own.
 ENV["CURTILAGE_CACHE_DIR"] = ""
 require "curtilage"

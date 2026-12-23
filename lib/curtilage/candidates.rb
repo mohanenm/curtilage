@@ -29,7 +29,7 @@ module Curtilage
     end
 
     def other_buildings(result, features, options)
-      opts = Generator.checked_options(Curtilage.send(:preset_options, options[:preset])
+      opts = Generator.checked_options(Curtilage.send(:preset_options, options[:preset]).except(:method)
                                                 .merge(options.except(:preset, :method)))
       own = Generator.choose_buildings(features, opts[:buildings], opts)
       reach = own.buildings.filter_map do |b|

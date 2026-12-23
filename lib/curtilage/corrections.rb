@@ -17,7 +17,9 @@ module Curtilage
       log = Generator::Log.new([], [], nil, [])
       log.note("manual: a corrected polygon, not generated", step: "manual")
       checked = Validation.check(pin, ring, **validation)
-      Result.new(method_name: :manual, pin: pin, ring: (ring if checked.errors != ["missing"]),
+      # No ring that can't be checked: it would be written out raw (into KML, say).
+      ring = nil if checked.errors.intersect?(%w[missing invalid_coordinates])
+      Result.new(method_name: :manual, pin: pin, ring: ring,
                  store_ring: store(pin, ring, store_ring, checked, log), flags: log.flags,
                  explanation: log.notes, steps: log.steps, validation: checked, building: nil,
                  provenance: { gem_version: VERSION, data: { source: "manual" } })

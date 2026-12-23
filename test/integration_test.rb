@@ -25,6 +25,16 @@ class IntegrationTest < Minitest::Test
     end
   end
 
+  # setup_sql that prints a row (a CREATE SECRET does) must not reach the JSON.
+  def test_setup_sql_output_is_discarded
+    with_region do |dir|
+      rows = Curtilage::Lookup.features(parquet: File.join(dir, "fixture.parquet"), pin: PIN,
+                                        setup_sql: "SELECT 42 AS answer;")
+
+      refute_empty rows
+    end
+  end
+
   # GeoParquet parcels (a WKB geometry column) are read near the pins only
   # and clip the premises.
   def test_parquet_parcels_clip_the_premises

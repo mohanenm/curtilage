@@ -101,4 +101,12 @@ class OvertureTest < Minitest::Test
       end
     end
   end
+
+  def test_only_whole_links_into_overtures_bucket
+    ok = "s3://overturemaps-us-west-2/release/2026-11-18.0/theme=buildings/type=building/part-00001-c000.zstd.parquet"
+
+    assert Curtilage::Overture.send(:file_link?, ok)
+    refute Curtilage::Overture.send(:file_link?, "#{ok}?s3_endpoint=evil.example&s3_use_ssl=false")
+    refute Curtilage::Overture.send(:file_link?, "s3://overturemaps-us-west-2-evil/x.parquet")
+  end
 end

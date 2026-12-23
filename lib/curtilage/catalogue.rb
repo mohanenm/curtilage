@@ -23,9 +23,18 @@ module Curtilage
     # dir: a folder of <region>.json and <region>.parquet files. base_url:
     # where the Parquet files are served from instead (s3://bucket/path,
     # https://...), when the metadata is local but the data isn't.
+    # A missing or empty folder is an error: otherwise every site would
+    # come back as "no building" (a lost disk after a restart, say).
     def self.from_dir(dir, base_url: nil)
-      new(Dir.glob(File.join(dir, "*.json")).filter_map { |file| region(file, dir, base_url) })
+      raise ArgumentError, "no catalogue folder at #{dir}" unless File.directory?(dir.to_s)
+
+      regions = Dir.glob(File.join(dir, "*.json")).filter_map { |file| region(file, dir, base_url) }
+      raise ArgumentError, "no catalogue regions (<region>.json) in #{dir}" if regions.empty?
+
+      new(regions)
     end
+
+    PARQUET_NAME = /\A[\w.-]+\.parquet\z/
 
     # A Region from one <region>.json, or nil if it isn't one. A file that
     # claims to be one but can't be read is an error, not a silent gap.
@@ -33,12 +42,19 @@ module Curtilage
       meta = JSON.parse(File.read(file, encoding: "utf-8"))
       return nil unless meta.is_a?(Hash) && meta["format"] == 1 && meta["parquet"] && meta["bbox"]&.size == 4
 
-      parquet = base_url ? "#{base_url.chomp("/")}/#{meta["parquet"]}" : File.join(dir, meta["parquet"])
+      parquet = parquet_path(meta["parquet"].to_s, dir, base_url)
       rings = meta["outline"]&.map { |ring| ring.map { |lng, lat| [Float(lng), Float(lat)] } }
       Region.new(name: meta["region"], parquet: parquet, bbox: meta["bbox"].map { |v| Float(v) }, rings: rings,
                  metadata: meta)
     rescue JSON::ParserError, ArgumentError, TypeError, NoMethodError => e
       raise Error, "unreadable catalogue file #{file}: #{e.message[0, 200]}"
+    end
+
+    # A plain file name: metadata can't point outside the folder or bucket.
+    def self.parquet_path(name, dir, base_url)
+      raise ArgumentError, "parquet must be a file name like region.parquet" unless name.match?(PARQUET_NAME)
+
+      base_url ? "#{base_url.chomp("/")}/#{name}" : File.join(dir, name)
     end
 
     def initialize(regions)

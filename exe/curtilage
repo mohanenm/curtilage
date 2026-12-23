@@ -69,7 +69,8 @@ class CliLog
   private
 
   def write(level, message)
-    warn(@json ? JSON.generate(level: level, message: message.to_s) : message)
+    # Not Kernel#warn: RUBYOPT=-W0 would silence every error and progress line.
+    $stderr.puts(@json ? JSON.generate(level: level, message: message.to_s) : message) # rubocop:disable Style/StderrPuts
   end
 end
 
@@ -111,7 +112,7 @@ end
 def io_flags(o, opts, command)
   o.on("--pin LNG,LAT", "A location; repeat for several") { |v| opts[:pins] << v }
   o.on("--in FILE", "Pins from a CSV (lng and lat columns, optional id), GeoJSON (Point features) or NDJSON;",
-       "- reads standard input (NDJSON unless --in-format says otherwise)") do |v|
+       "or - for standard input (NDJSON unless --in-format says otherwise)") do |v|
     opts[:in] = v
   end
   o.on("--corrections FILE", "Use these polygons for sites with the same id (GeoJSON or NDJSON) " \
@@ -199,7 +200,8 @@ def run(opts, pins, **extra)
                                 **style(opts), **extra)
 end
 
-def data_flags(o, opts)
+# serve takes no parcels: it would read the file again for every request.
+def data_flags(o, opts, parcels: true)
   o.on("--source NAME", Curtilage::SOURCES.map(&:to_s),
        "auto (default: Overture for scattered pins, Geofabrik builds for many), geofabrik or overture") do |v|
     opts[:source] = v.to_sym
@@ -209,6 +211,10 @@ def data_flags(o, opts)
   end
   o.on("--catalogue DIR", "Use regions built ahead of time (curtilage build)") { |v| opts[:catalogue] = v }
   o.on("--parquet FILE", "Use one built region file") { |v| opts[:parquet] = v }
+  parcel_flags(o, opts) if parcels
+end
+
+def parcel_flags(o, opts)
   o.on("--parcels FILE", "Clip premises to your property lines (GeoJSON, or GeoParquet path or URL)") do |v|
     opts[:parcels] = v
   end
@@ -303,7 +309,9 @@ end
 
 def run_batch(opts, sites, todo, fixes, batch)
   pins, ids = sites
-  totals = Hash.new(0)
+  # Sites from an earlier, resumed run count too, or a failure there would exit 0.
+  before, before_ok = batch.resumed
+  totals = Hash.new(0).merge(all: before, ok: before_ok, kept: before)
   progress = Curtilage::Batch::Progress.new(todo.size) if opts[:progress] || ($stderr.tty? && !opts[:quiet])
   with_run_cache(opts, todo.size) do |cache|
     todo.each_slice(Curtilage::Batch::CHUNK) do |chunk|
@@ -320,10 +328,14 @@ end
 # fixes: a correction or nil for each pin.
 def run_chunk(opts, pins, fixes)
   local = fixes.each_with_index.filter_map { |fix, i| [i, fix] if fix }.to_h
-  run(opts, pins, corrections: local).tap do |results|
-    results.each { |r| simplify(r, opts[:simplify], style(opts).fetch(:validation, {})) } if opts[:simplify]
-    Curtilage::H3.cover(results, opts[:h3], **opts.slice(:duckdb, :extension_directory)) if opts[:h3]
-  end
+  finish_results(opts, run(opts, pins, corrections: local))
+end
+
+# --simplify and --h3, for generate and preview alike.
+def finish_results(opts, results)
+  results.each { |r| simplify(r, opts[:simplify], style(opts).fetch(:validation, {})) } if opts[:simplify]
+  Curtilage::H3.cover(results, opts[:h3], **opts.slice(:duckdb, :extension_directory)) if opts[:h3]
+  results
 end
 
 # --simplify N: at most N corners, keeping the pin and store zone inside
@@ -385,7 +397,7 @@ def preview(args)
   out = opts[:out] || "curtilage-preview.html"
   check_out(out)
   pins, ids = read_sites(opts)
-  results = run(opts, pins, keep_features: true, corrections: corrections(opts, ids))
+  results = finish_results(opts, run(opts, pins, keep_features: true, corrections: corrections(opts, ids)))
   write_out(out, Curtilage::Preview.html(results, ids: ids, buffer_m: opts[:buffer]))
   LOG.puts "#{results.count(&:ok?)} of #{results.size} ok; open #{File.expand_path(out)}"
   exit(results.all?(&:ok?) ? 0 : 1)
@@ -533,7 +545,7 @@ def serve_flags(args)
     o.on("--cors-origin ORIGIN", "Allow browser calls from this origin (default: none)") { |v| opts[:cors_origin] = v }
     o.on("--log-pins", "Log request bodies, pins included (default: never)") { opts[:log_pins] = true }
     serve_limit_flags(o, limits)
-    data_flags(o, opts)
+    data_flags(o, opts, parcels: false)
     duckdb_flags(o, opts)
   end.parse!(args)
   [opts, limits]

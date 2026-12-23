@@ -49,6 +49,35 @@ class BatchTest < Minitest::Test
     end
   end
 
+  # A CSV part left empty by a hard kill still gets its header; ids a
+  # spreadsheet guard quotes come back as written; resumed sites are counted.
+  def test_csv_resume_after_a_kill_and_with_guarded_ids
+    Dir.mktmpdir do |dir|
+      out = File.join(dir, "out.csv")
+      File.write(File.join(dir, ".out.csv.part"), "")
+      first = B.new(format: :csv, out: out, resume: true)
+      first.add(results.first(2), %w[-NxAbc12 @store7])
+
+      again = B.new(format: :csv, out: out, resume: true)
+
+      assert_equal Set["-NxAbc12", "@store7"], again.done
+      assert_equal [2, results.first(2).count(&:ok?)], again.resumed
+      again.add(results.drop(2), %w[c])
+      again.finish
+
+      assert_equal F.write(results, :csv, ids: %w[-NxAbc12 @store7 c]), File.read(out, encoding: "utf-8")
+    end
+  end
+
+  def test_a_symlinked_part_file_is_refused
+    Dir.mktmpdir do |dir|
+      File.symlink(File.join(dir, "elsewhere"), File.join(dir, ".out.ndjson.part"))
+
+      assert_raises(ArgumentError) { B.new(format: :ndjson, out: File.join(dir, "out.ndjson")) }
+      refute_path_exists File.join(dir, "elsewhere")
+    end
+  end
+
   def test_resume_needs_a_streamed_file
     assert_raises(ArgumentError) { B.new(format: :ndjson, resume: true) }
     assert_raises(ArgumentError) { B.new(format: :geojson, out: "x.geojson", resume: true) }
@@ -101,7 +130,7 @@ class BatchTest < Minitest::Test
       lines = File.readlines(out, encoding: "utf-8").map { |l| JSON.parse(l)["properties"]["id"] }
 
       assert_equal %w[2 1 3], lines
-      assert_includes err, "0 of 2 ok"
+      assert_includes err, "0 of 3 ok", "the resumed site counts too"
       File.write(File.join(dir, "twice.csv"), "id,lng,lat\nx,-80,35\nx,-80.1,35\n")
       _, err, status = Open3.capture3("ruby", "-I", lib, exe, "generate", "--in", File.join(dir, "twice.csv"),
                                       "--out", out, "--resume")

@@ -29,11 +29,24 @@ module Curtilage
       cache_dir: ENV.fetch("CURTILAGE_CACHE_DIR") { default_cache_dir }.then { _1.to_s.empty? ? nil : _1 },
       source: ENV.fetch("CURTILAGE_SOURCE", "auto").to_sym,
       duckdb_timeout: seconds(ENV.fetch("CURTILAGE_DUCKDB_TIMEOUT", "600")),
-      offline: %w[1 true yes].include?(ENV.fetch("CURTILAGE_OFFLINE", "").downcase)
+      offline: switch("CURTILAGE_OFFLINE")
     )
   end
 
-  def self.offline? = config.offline == true
+  # Anything else raises rather than quietly staying online.
+  def self.offline?
+    return config.offline == true if [true, false, nil].include?(config.offline)
+
+    raise ArgumentError, "offline must be true or false: #{config.offline.inspect}"
+  end
+
+  def self.switch(name)
+    value = ENV.fetch(name, "").strip.downcase
+    return true if %w[1 true yes].include?(value)
+    return false if %w[0 false no].include?(value) || value.empty?
+
+    raise ArgumentError, "#{name} must be 1, true, yes, 0, false or no: #{value.inspect}"
+  end
 
   # A state's build takes minutes and a few hundred MB: keep it for the next
   # run. Nil (temporary folders) where nothing can be written, such as a

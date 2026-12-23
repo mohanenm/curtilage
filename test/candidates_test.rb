@@ -21,6 +21,13 @@ class CandidatesTest < Minitest::Test
     assert_nil Curtilage.generate(PIN, two_buildings).candidates
   end
 
+  # A preset that sets method: (tight) works with candidates too.
+  def test_with_a_preset_that_sets_the_method
+    r = Curtilage.generate(PIN, two_buildings, preset: :tight, candidates: 3)
+
+    assert_includes r.candidates.map(&:building), 6
+  end
+
   def test_another_building_near_the_pin
     r = Curtilage.generate(PIN, two_buildings, candidates: 3)
     other = r.candidates.find { |c| c.building == 6 }
